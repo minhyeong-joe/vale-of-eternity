@@ -9,6 +9,7 @@ import type {
 import { CardStack, CardImage } from "./CardStack";
 import { StoneRow } from "./StoneRow";
 import { PaymentModal } from "./PaymentModal";
+import { useI18n } from "../i18n";
 
 function ordinal(n: number) {
 	if (n === 1) return "1st";
@@ -87,6 +88,7 @@ function CompactPlayerArea({
 	round: number | null;
 	turnNumber?: number;
 }) {
+	const { t } = useI18n();
 	// For opponents: hand is face-down, modelled as N placeholder cards
 	const handPlaceholders: Card[] = Array.from(
 		{ length: player.handCount },
@@ -122,15 +124,15 @@ function CompactPlayerArea({
 						{gameStatus === "waiting" &&
 							(isHost ? (
 								<span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-900/60 text-emerald-400 border border-emerald-700/40">
-									HOST
+									{t("hostBadge")}
 								</span>
 							) : isReady ? (
 								<span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-900/60 text-emerald-400 border border-emerald-700/40">
-									READY
+									{t("readyBadge")}
 								</span>
 							) : (
 								<span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-900/60 text-amber-400 border border-amber-700/40">
-									NOT READY
+									{t("notReadyBadge")}
 								</span>
 							))}
 						{/* {player.isFirstPlayer && (
@@ -149,7 +151,7 @@ function CompactPlayerArea({
 						className="text-slate-400 text-[10px]"
 						data-anim={`score-${player.id}`}
 					>
-						{player.score} pts
+						{player.score} {t("pts")}
 					</span>
 				</div>
 			</div>
@@ -169,13 +171,13 @@ function CompactPlayerArea({
 				{/* Summoned — flex-1 so it fills the available space */}
 				<div className="flex flex-col gap-1 flex-1 min-w-0">
 					<span className="text-slate-400 text-[9px] uppercase tracking-wide">
-						Summoned ({player.summonedCards.length} {round ? `/ ${round}` : ""})
+						{t("summoned")} ({player.summonedCards.length} {round ? `/ ${round}` : ""})
 					</span>
 					<CardStack
 						cards={player.summonedCards}
 						faceDown={false}
-						label={`${player.username}'s Summoned Cards`}
-						emptyText="none"
+						label={`${player.username} - ${t("summoned")}`}
+						emptyText={t("none")}
 						stretch={true}
 					/>
 				</div>
@@ -186,13 +188,13 @@ function CompactPlayerArea({
 					data-anim={`hand-${player.id}`}
 				>
 					<span className="text-slate-400 text-[9px] uppercase tracking-wide">
-						Hand ({player.handCount})
+						{t("hand")} ({player.handCount})
 					</span>
 					<CardStack
 						cards={handPlaceholders}
 						faceDown={true}
-						label={`${player.username}'s Hand`}
-						emptyText="none"
+						label={`${player.username} - ${t("hand")}`}
+						emptyText={t("none")}
 						maxVisible={3}
 						noExpand={true}
 					/>
@@ -290,6 +292,7 @@ function FullPlayerArea({
 	onActivate?: (cardId: number) => void;
 	onEndTurn?: () => void;
 }) {
+	const { t } = useI18n();
 	const [pendingSummon, setPendingSummon] = useState<Card | null>(null);
 	const [pendingRemove, setPendingRemove] = useState<Card | null>(null);
 
@@ -317,15 +320,15 @@ function FullPlayerArea({
 						{gameStatus === "waiting" &&
 							(isHost ? (
 								<span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-400 border border-emerald-700/40">
-									HOST
+									{t("hostBadge")}
 								</span>
 							) : isReady ? (
 								<span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-400 border border-emerald-700/40">
-									READY
+									{t("readyBadge")}
 								</span>
 							) : (
 								<span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-900/60 text-amber-400 border border-amber-700/40">
-									NOT READY
+									{t("notReadyBadge")}
 								</span>
 							))}
 						{/* {player.isFirstPlayer && (
@@ -341,7 +344,7 @@ function FullPlayerArea({
 						{isMyTurn && (
 							<span className="text-amber-300 text-xs font-bold animate-pulse">
 								<i className="fa-solid fa-bolt mr-1 text-[10px]" />
-								Your Turn
+								{t("yourTurn")}
 							</span>
 						)}
 					</div>
@@ -350,7 +353,7 @@ function FullPlayerArea({
 							className="text-slate-300 text-sm font-semibold"
 							data-anim={`score-${player.id}`}
 						>
-							{player.score} pts
+							{player.score} {t("pts")}
 						</span>
 						<div data-anim={`stones-${player.id}`}>
 							<StoneRow
@@ -370,11 +373,11 @@ function FullPlayerArea({
 				{/* Summoned / area cards */}
 				<div className="flex flex-col gap-1.5 flex-1 min-w-0">
 					<span className="text-slate-300 text-xs font-medium">
-						Summoned ({player.summonedCards.length} {round ? `/ ${round}` : ""})
+						{t("summoned")} ({player.summonedCards.length} {round ? `/ ${round}` : ""})
 					</span>
 					{player.summonedCards.length === 0 ? (
 						<span className="text-slate-500 text-xs italic">
-							No summoned cards
+							{t("noSummonedCards")}
 						</span>
 					) : (
 						<div className="flex flex-wrap gap-1.5">
@@ -391,7 +394,7 @@ function FullPlayerArea({
 									<CardTile
 										key={card.id}
 										card={card}
-										actionLabel={canAct && isAction ? "Remove" : undefined}
+										actionLabel={canAct && isAction ? t("remove") : undefined}
 										actionClass="bg-rose-700/90 hover:bg-rose-600"
 										onAction={() => setPendingRemove(card)}
 										secondaryLabel={
@@ -400,7 +403,7 @@ function FullPlayerArea({
 											!activeUsed &&
 											((isResolution && !genieInfeasible) ||
 												(genieActivationOptions?.includes(card.id) ?? false))
-												? "Activate"
+												? t("activate")
 												: undefined
 										}
 										secondaryClass="bg-violet-600/90 hover:bg-violet-500"
@@ -420,20 +423,20 @@ function FullPlayerArea({
 					data-anim={`hand-${player.id}`}
 				>
 					<span className="text-slate-300 text-xs font-medium">
-						Hand ({player.hand.length})
+						{t("hand")} ({player.hand.length})
 						<span className="text-slate-500 font-normal ml-1.5 text-[10px]">
-							— secret from others
+							- {t("secretFromOthers")}
 						</span>
 					</span>
 					{player.hand.length === 0 ? (
-						<span className="text-slate-500 text-xs italic">Empty hand</span>
+						<span className="text-slate-500 text-xs italic">{t("emptyHand")}</span>
 					) : (
 						<div className="flex flex-wrap gap-1.5">
 							{player.hand.map((card) => (
 								<CardTile
 									key={card.id}
 									card={card}
-									actionLabel={canAct && isAction ? "Summon" : undefined}
+									actionLabel={canAct && isAction ? t("summon") : undefined}
 									actionClass="bg-amber-600/90 hover:bg-amber-500"
 									onAction={() => setPendingSummon(card)}
 								/>
@@ -450,7 +453,7 @@ function FullPlayerArea({
 						onClick={onEndTurn}
 						className="ml-auto text-xs py-1.5 px-4 rounded-lg bg-amber-600/80 hover:bg-amber-600 border border-amber-500/70 text-white font-semibold transition-colors cursor-pointer"
 					>
-						End Turn
+						{t("endTurn")}
 					</button>
 				</div>
 			)}
@@ -468,8 +471,8 @@ function FullPlayerArea({
 					playerStones={player.stones}
 					stoneValueBonus={player.stoneValueBonus}
 					stoneOverrides={player.stoneOverrides}
-					title="Summon — choose payment"
-					confirmLabel="Summon"
+					title={t("summonPayment")}
+					confirmLabel={t("summon")}
 					onConfirm={(payment) => {
 						onSummon?.(pendingSummon.id, payment);
 						setPendingSummon(null);
@@ -482,12 +485,12 @@ function FullPlayerArea({
 			{pendingRemove && (
 				<PaymentModal
 					card={pendingRemove}
-					requiredValue={round}
+					requiredValue={round ?? 0}
 					playerStones={player.stones}
 					stoneValueBonus={player.stoneValueBonus}
 					stoneOverrides={player.stoneOverrides}
-					title="Remove — pay stones (value ≥ round)"
-					confirmLabel="Remove"
+					title={t("removePayment")}
+					confirmLabel={t("remove")}
 					onConfirm={(payment) => {
 						onRemove?.(pendingRemove.id, payment);
 						setPendingRemove(null);

@@ -2,11 +2,11 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import { useUser } from "~/contexts/UserContext";
-import { useLang } from "~/contexts/LanguageContext";
+import { useI18n } from "~/i18n";
 
 export default function AppHeader() {
 	const { user, logout } = useUser();
-	const { lang, toggleLang } = useLang();
+	const { lang, toggleLang, t } = useI18n();
 	const navigate = useNavigate();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [dropdownTop, setDropdownTop] = useState(0);
@@ -43,6 +43,14 @@ export default function AppHeader() {
 		};
 	}, [menuOpen, closeMenu]);
 
+	const languageLabel = (
+		<span>
+			<span className={lang === "en" ? "text-white font-semibold" : ""}>ENG</span>
+			{" / "}
+			<span className={lang === "ko" ? "text-white font-semibold" : ""}>한국어</span>
+		</span>
+	);
+
 	return (
 		<>
 			<header
@@ -59,14 +67,14 @@ export default function AppHeader() {
 						className={`hover:text-white transition-colors duration-200 ${window.location.pathname === "/lobby" ? "text-white" : "text-slate-400 cursor-pointer"}`}
 					>
 						<i className="fa-solid fa-house mr-2" />
-						Lobby
+						{t("lobby")}
 					</a>
 					<a
 						onClick={() => navigate("/rule-book")}
 						className={`hover:text-white transition-colors duration-200 ${window.location.pathname === "/rule-book" ? "text-white" : "text-slate-400 cursor-pointer"}`}
 					>
 						<i className="fa-solid fa-book mr-2" />
-						Rule book
+						{t("ruleBook")}
 					</a>
 				</div>
 
@@ -74,7 +82,7 @@ export default function AppHeader() {
 					<button
 						onClick={toggleLang}
 						className="flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer select-none"
-						title="Switch language"
+						title={t("switchLanguage")}
 					>
 						<span className={lang === "en" ? "text-white" : "text-slate-500"}>ENG</span>
 						<span className="text-slate-600">|</span>
@@ -83,7 +91,7 @@ export default function AppHeader() {
 					<div className="w-px h-4 bg-slate-700" />
 					<span className="text-slate-300 text-sm">
 						<i className="fa-solid fa-user mr-2 text-slate-400" />
-						{user?.username || "guest"}
+						{user?.username || t("guest")}
 					</span>
 					<button
 						onClick={() => {
@@ -93,14 +101,14 @@ export default function AppHeader() {
 						className="flex items-center gap-1.5 text-slate-400 hover:text-white text-sm transition-colors duration-200 cursor-pointer"
 					>
 						<i className="fa-solid fa-right-from-bracket" />
-						Sign Out
+						{t("signOut")}
 					</button>
 				</div>
 
 				<button
 					onClick={handleMenuToggle}
 					className="sm:hidden flex items-center justify-center w-8 h-8 text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer"
-					aria-label={menuOpen ? "Close menu" : "Open menu"}
+					aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
 					aria-expanded={menuOpen}
 				>
 					<i className={`fa-solid ${menuOpen ? "fa-xmark" : "fa-bars"} text-lg`} />
@@ -124,7 +132,7 @@ export default function AppHeader() {
 								}`}
 							>
 								<i className="fa-solid fa-house w-4 text-center" />
-								Lobby
+								{t("lobby")}
 							</a>
 							<a
 								onClick={() => { navigate("/rule-book"); closeMenu(); }}
@@ -135,30 +143,26 @@ export default function AppHeader() {
 								}`}
 							>
 								<i className="fa-solid fa-book w-4 text-center" />
-								Rule book
+								{t("ruleBook")}
 							</a>
 							<div className="my-1 border-t border-slate-700/50" />
 							<div className="flex items-center gap-3 px-3 py-2 text-sm text-slate-300">
 								<i className="fa-solid fa-user w-4 text-center text-slate-400" />
-								{user?.username || "guest"}
+								{user?.username || t("guest")}
 							</div>
 							<button
 								onClick={toggleLang}
 								className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-700/30 transition-colors duration-200 cursor-pointer text-left"
 							>
 								<i className="fa-solid fa-language w-4 text-center" />
-								<span>
-									<span className={lang === "en" ? "text-white font-semibold" : ""}>ENG</span>
-									{" / "}
-									<span className={lang === "ko" ? "text-white font-semibold" : ""}>한국어</span>
-								</span>
+								{languageLabel}
 							</button>
 							<button
 								onClick={() => { logout(); navigate("/"); closeMenu(); }}
 								className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-700/30 transition-colors duration-200 cursor-pointer text-left"
 							>
 								<i className="fa-solid fa-right-from-bracket w-4 text-center" />
-								Sign Out
+								{t("signOut")}
 							</button>
 						</nav>
 					</div>,

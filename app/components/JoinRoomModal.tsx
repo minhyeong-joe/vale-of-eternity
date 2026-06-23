@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useI18n } from "../i18n";
 
 const joinRoomSchema = z.object({
     password: z.string().min(1, "Password is required"),
@@ -16,6 +17,7 @@ interface JoinRoomModalProps {
 }
 
 export function JoinRoomModal({ roomName, onClose, onJoin }: JoinRoomModalProps) {
+    const { t } = useI18n();
     const {
         register,
         handleSubmit,
@@ -54,14 +56,14 @@ export function JoinRoomModal({ roomName, onClose, onJoin }: JoinRoomModalProps)
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-slate-600/50">
                     <div>
-                        <h2 className="text-lg font-bold text-white">Private Room</h2>
+                        <h2 className="text-lg font-bold text-white">{t("privateRoom")}</h2>
                         <p className="text-slate-400 text-xs mt-0.5 truncate max-w-56">{roomName}</p>
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
                         className="text-slate-400 hover:text-white transition-colors duration-150 cursor-pointer"
-                        aria-label="Close"
+                        aria-label={t("close")}
                     >
                         <i className="fa-solid fa-xmark text-lg" />
                     </button>
@@ -71,14 +73,14 @@ export function JoinRoomModal({ roomName, onClose, onJoin }: JoinRoomModalProps)
                 <form onSubmit={handleSubmit(({ password }) => onJoin(password))} className="px-6 py-5 space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-slate-300 mb-2">
-                            Password
+                            {t("password")}
                         </label>
                         <div className="relative">
                             <i className="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none" />
                             <input
                                 {...register("password")}
                                 type="password"
-                                placeholder="Enter room password"
+                                placeholder={t("enterRoomPassword")}
                                 className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm"
                             />
                         </div>
@@ -93,13 +95,13 @@ export function JoinRoomModal({ roomName, onClose, onJoin }: JoinRoomModalProps)
                             onClick={onClose}
                             className="flex-1 py-2 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-semibold rounded-lg transition-colors duration-150 cursor-pointer text-sm"
                         >
-                            Cancel
+                            {t("cancel")}
                         </button>
                         <button
                             type="submit"
                             className="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-150 cursor-pointer text-sm"
                         >
-                            Join Room
+                            {t("joinRoom")}
                         </button>
                     </div>
                 </form>

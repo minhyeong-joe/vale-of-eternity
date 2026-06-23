@@ -15,6 +15,7 @@ import { PlayerArea, PlayerAvatar } from "~/components/PlayerArea";
 import { GameBoard } from "~/components/GameBoard";
 import { CardImage } from "~/components/CardStack";
 import { CardRepo } from "~/data/CardRepo";
+import { useI18n } from "~/i18n";
 
 export function meta({}: Route.MetaArgs) {
 	return [
@@ -28,6 +29,9 @@ export function meta({}: Route.MetaArgs) {
 
 export default function RuleBook() {
 	const { user } = useUser();
+	const { lang } = useI18n();
+	const ko = lang === "ko";
+	const text = (en: string, koText: string) => (ko ? koText : en);
 
 	if (!user) return null;
 
@@ -73,7 +77,7 @@ export default function RuleBook() {
 							<ul className="list-disc list-inside text-slate-300 mb-8">
 								{/* Card Section */}
 								<li className="text-xl font-semibold text-white my-8">
-									The Cards
+									{text("The Cards", "카드")}
 								</li>
 
 								<div className="flex flex-col sm:flex-row gap-4 mb-6">
@@ -82,7 +86,7 @@ export default function RuleBook() {
 										<div className="relative inline-block">
 											<img
 												src="/assets/cards/fire/Salamander.webp"
-												alt="cards"
+												alt={text("cards", "카드")}
 												className="rounded-lg border border-slate-500 shadow-xl w-[320px] max-w-full"
 											/>
 											<span
@@ -126,14 +130,17 @@ export default function RuleBook() {
 									{/* card description */}
 									<div className="flex-shrink-5">
 										<p className="text-slate-200 mb-4">
-											Each card represents a creature
+											{text(
+												"Each card represents a creature",
+												"각 카드는 하나의 생물을 나타냅니다",
+											)}
 										</p>
 										<div className="flex items-center gap-1 mb-2">
 											<span className="flex items-center justify-center w-10 h-10 aspect-square bg-stone-400 font-bold text-lg rounded-full border border-slate-500 text-slate-800 shadow-xl mr-2">
 												1
 											</span>
 											<p className="text-slate-200" id="card-name">
-												Name of the card
+												{text("Name of the card", "카드 이름")}
 											</p>
 										</div>
 										<div className="flex items-center gap-1 mb-2">
@@ -146,7 +153,7 @@ export default function RuleBook() {
 												onClick={handleBookmarkClick}
 												id="card-summon-cost"
 											>
-												Summoning cost
+												{text("Summoning cost", "소환 비용")}
 											</p>
 										</div>
 										<div className="flex items-center gap-1 mb-2">
@@ -154,85 +161,113 @@ export default function RuleBook() {
 												3
 											</span>
 											<p className="text-slate-200" id="card-family">
-												Family of the card
+												{text("Family of the card", "카드 속성")}
 											</p>
 										</div>
 										<p className="text-slate-300/80 mb-4 mt-2 ml-12">
-											There are 5 families in the game:{" "}
+											{text(
+												"There are 5 families in the game:",
+												"게임에는 5가지 속성이 있습니다:",
+											)}{" "}
 											<span className="text-blue-400 font-bold">
 												<span className="sprite description-water inline-block align-middle" />
-												Water
+												{text("Water", "물")}
 											</span>
 											,{" "}
 											<span className="text-red-500 font-bold">
 												<span className="sprite description-fire inline-block align-middle" />
-												Fire
+												{text("Fire", "불")}
 											</span>
 											,{" "}
 											<span className="text-green-500 font-bold">
 												<span className="sprite description-earth inline-block align-middle" />
-												Earth
+												{text("Earth", "대지")}
 											</span>
 											,{" "}
 											<span className="text-pink-400 font-bold">
 												<span className="sprite description-wind inline-block align-middle" />
-												Wind
+												{text("Wind", "바람")}
 											</span>
-											, and{" "}
+											, {text("and", "그리고")}{" "}
 											<span className="text-purple-400 font-bold">
 												<span className="sprite description-dragon inline-block align-middle" />
-												Dragon
+												{text("Dragon", "용")}
 											</span>
-											. Each family has its own unique play-style and mechanics.
+											.{" "}
+											{text(
+												"Each family has its own unique play-style and mechanics.",
+												"각 속성은 고유한 플레이 방식과 메커니즘을 가집니다.",
+											)}
 										</p>
 										<div className="flex items-center gap-1 mb-2">
 											<span className="flex items-center justify-center w-10 h-10 aspect-square bg-stone-400 font-bold text-lg rounded-full border border-slate-500 text-slate-800 shadow-xl mr-2">
 												4
 											</span>
 											<p className="text-slate-200" id="card-effect">
-												Effect of the card
+												{text("Effect of the card", "카드 효과")}
 											</p>
 										</div>
 										<p className="text-slate-300/80 mb-4 mt-2 ml-12">
-											There are various effect that give players benefits.
+											{text(
+												"There are various effect that give players benefits.",
+												"플레이어에게 이득을 주는 다양한 효과가 있습니다.",
+											)}
 										</p>
 										<div className="flex items-center gap-1 mb-2">
 											<span className="flex items-center justify-center w-10 h-10 aspect-square bg-stone-400 font-bold text-lg rounded-full border border-slate-500 text-slate-800 shadow-xl mr-2">
 												5
 											</span>
 											<p className="text-slate-200" id="card-effect-type">
-												Type of the effect
+												{text("Type of the effect", "효과 종류")}
 											</p>
 										</div>
 										<p className="text-slate-300/80 mb-4 mt-2 ml-12">
-											There are 4 types of effects:{" "}
+											{text(
+												"There are 4 types of effects:",
+												"효과 종류는 다음과 같습니다:",
+											)}{" "}
 										</p>
 										<div className="flex items-center gap-1">
 											<div className="sprite description-instant x150 shadow-xl mr-2 ml-12" />
-											<p className="text-slate-200">Instant:</p>
+											<p className="text-slate-200">
+												{text("Instant:", "즉발:")}
+											</p>
 										</div>
 										<p className="text-slate-300/80 mb-4 ml-20">
-											Triggers only when the card is being summoned.
+											{text(
+												"Triggers only when the card is being summoned.",
+												"카드를 소환할 때에만 발동합니다.",
+											)}
 										</p>
 										<div className="flex items-center gap-1">
 											<div className="sprite description-permanent x150 shadow-xl mr-2 ml-12" />
-											<p className="text-slate-200">Permanent:</p>
+											<p className="text-slate-200">
+												{text("Permanent:", "지속:")}
+											</p>
 										</div>
 										<p className="text-slate-300/80 mb-4 ml-20">
-											Always active after the card has been summoned.
+											{text(
+												"Always active after the card has been summoned.",
+												"카드가 소환된 뒤 항상 적용됩니다.",
+											)}
 										</p>
 										<div className="flex items-center gap-1">
 											<div className="sprite description-active x150 shadow-xl mr-2 ml-12" />
-											<p className="text-slate-200">Active:</p>
+											<p className="text-slate-200">
+												{text("Active:", "환기:")}
+											</p>
 										</div>
 										<p className="text-slate-300/80 mb-4 ml-20">
-											Activates once per round during the{" "}
+											{text(
+												"Activates once per round during the",
+												"환기 단계 동안 라운드마다 한 번 발동할 수 있습니다:",
+											)}{" "}
 											<b
 												className="cursor-pointer underline"
 												onClick={handleBookmarkClick}
 												data-jump="resolution-phase"
 											>
-												Resolution Phase
+												{text("Resolution Phase", "환기 단계")}
 											</b>
 										</p>
 									</div>
@@ -246,92 +281,120 @@ export default function RuleBook() {
 									className="text-xl font-semibold text-white my-8"
 									id="magic-stones"
 								>
-									Magic Stones
+									{text("Magic Stones", "마법석")}
 								</li>
 								<p className="text-slate-200 mb-4">
-									Players usually earn magic stones by{" "}
+									{text(
+										"Players usually earn magic stones by",
+										"플레이어는 보통 사냥한 카드를",
+									)}{" "}
 									<span
 										className="cursor-pointer underline"
 										onClick={handleBookmarkClick}
 										data-jump="sell-card"
 									>
-										selling cards
+										{text("selling cards", "판매하여")}
 									</span>{" "}
-									that they hunted.{" "}
+									{text("that they hunted.", "마법석을 얻습니다.")}{" "}
 									<span id="summon-cost">
-										They can then use these magic stones to{" "}
+										{text(
+											"They can then use these magic stones to",
+											"이 마법석을 사용해 손패의 카드를",
+										)}{" "}
 										<span
 											className="cursor-pointer underline"
 											onClick={handleBookmarkClick}
 											data-jump="summon-card"
 										>
-											summon a card
+											{text("summon a card", "소환")}
 										</span>{" "}
-										from their hand or{" "}
+										{text("from their hand or", "하거나 자신의")}{" "}
 										<span
 											className="cursor-pointer underline"
 											onClick={handleBookmarkClick}
 											data-jump="remove-card"
 										>
-											remove a card
+											{text("remove a card", "카드를 제거")}
 										</span>{" "}
-										from their{" "}
+										{text("from their", "할 수 있습니다:")}{" "}
 										<span
 											className="cursor-pointer underline"
 											onClick={handleBookmarkClick}
 											data-jump="player-area"
 										>
-											area
+											{text("area", "구역")}
 										</span>
 										.
 									</span>{" "}
-									There are 3 types of magic stones.
+									{text(
+										"There are 3 types of magic stones.",
+										"마법석은 3종류입니다.",
+									)}
 								</p>
 								<div className="flex sm:flex-row flex-col justify-start gap-8 mb-2">
 									<div className="flex-col items-center justify-center gap-1 mb-2">
 										<div className="sprite stone-1 mx-auto" />
 										<p className="text-slate-300 text-center">
-											Red stone is worth 1.
+											{text(
+												"Red stone is worth 1.",
+												"빨간 마법석의 값은 1입니다.",
+											)}
 										</p>
 									</div>
 									<div className="flex-col items-center justify-center gap-1 mb-2">
 										<div className="sprite stone-3 mx-auto" />
 										<p className="text-slate-300 text-center">
-											Blue stone is worth 3.
+											{text(
+												"Blue stone is worth 3.",
+												"파란 마법석의 값은 3입니다.",
+											)}
 										</p>
 									</div>
 									<div className="flex-col items-center justify-center gap-1 mb-2">
 										<div className="sprite stone-6 mx-auto" />
 										<p className="text-slate-300 text-center">
-											Purple stone is worth 6.
+											{text(
+												"Purple stone is worth 6.",
+												"보라 마법석의 값은 6입니다.",
+											)}
 										</p>
 									</div>
 								</div>
 								<p className="text-slate-300/80 mb-4 mt-2">
-									*The value of magic stones can be adjusted by card effects,
-									and these effects can stack.
+									{text(
+										"*The value of magic stones can be adjusted by card effects, and these effects can stack.",
+										"*마법석의 값은 카드 효과로 조정될 수 있으며, 이러한 효과는 중첩될 수 있습니다.",
+									)}
 								</p>
 								<ul className="list-disc list-inside text-slate-300 mb-8 ml-6">
 									<li className="text-green-400 mb-2">
-										IMPORTANT: A player cannot have more than 4 magic stones,
-										regardless of their type(s)
+										{text(
+											"IMPORTANT: A player cannot have more than 4 magic stones, regardless of their type(s)",
+											"중요: 플레이어는 종류와 관계없이 마법석을 4개보다 많이 보유할 수 없습니다.",
+										)}
 										<p className="text-slate-300/80 italic ml-6 mt-1">
-											Hestia card's effect allows player to keep up to 6 magic
-											stones.
+											{text(
+												"Hestia card's effect allows player to keep up to 6 magic stones.",
+												"헤스티아의 효과는 플레이어가 마법석을 최대 6개까지 보유할 수 있게 합니다.",
+											)}
 										</p>
 										<img
 											src="/assets/cards/fire/Hestia.webp"
-											alt="cards"
+											alt={text("cards", "카드")}
 											className="rounded-lg border border-slate-500 shadow-xl max-w-full ml-3 my-3"
 										/>
 									</li>
 									<li className="mb-2">
-										If a player exceeds this limit, they must keep 4 magic
-										stones and discard the rest.
+										{text(
+											"If a player exceeds this limit, they must keep 4 magic stones and discard the rest.",
+											"플레이어가 이 한도를 넘으면 마법석 4개만 남기고 나머지는 버려야 합니다.",
+										)}
 									</li>
 									<li>
-										Players do not receive change when they pay more than the
-										required cost.
+										{text(
+											"Players do not receive change when they pay more than the required cost.",
+											"필요 비용보다 많이 지불해도 거스름은 받지 않습니다.",
+										)}
 									</li>
 									{/* End of Magic Stone Section */}
 
@@ -343,31 +406,42 @@ export default function RuleBook() {
 									className="text-xl font-semibold text-white my-8"
 									id="player-area"
 								>
-									The Area
+									{text("The Area", "구역")}
 								</li>
 								<p className="text-slate-200 mb-4">
-									An area is a zone that a player uses to display the card that
-									they have summoned.
+									{text(
+										"An area is a zone that a player uses to display the card that they have summoned.",
+										"구역은 플레이어가 소환한 카드를 놓아 두는 공간입니다.",
+									)}
 									<li className="my-2">
-										The max number of summoned cards that each player may have
-										in their area is equal to the number of the current round.{" "}
+										{text(
+											"The max number of summoned cards that each player may have in their area is equal to the number of the current round.",
+											"각 플레이어가 자신의 구역에 둘 수 있는 소환 카드의 최대 수는 현재 라운드 수와 같습니다.",
+										)}{" "}
 										<br />
 										<span className="text-slate-300 italic ml-6">
-											E.g) In 5th round, the max number of cards you can summon
-											is equal to 5.
+											{text(
+												"E.g) In 5th round, the max number of cards you can summon is equal to 5.",
+												"예) 5라운드에는 최대 5장의 카드를 소환해 둘 수 있습니다.",
+											)}
 										</span>
 									</li>
 									<li className="my-2 text-green-400">
-										IMPORTANT: You cannot have more summoned cards that the
-										current round number. You may{" "}
+										{text(
+											"IMPORTANT: You cannot have more summoned cards that the current round number. You may",
+											"중요: 현재 라운드 수보다 많은 소환 카드를 보유할 수 없습니다. 새 카드를 위한 공간을 만들려면",
+										)}{" "}
 										<span
 											className="underline cursor-pointer"
 											data-jump="remove-card"
 											onClick={handleBookmarkClick}
 										>
-											remove a card
+											{text("remove a card", "카드를 제거")}
 										</span>{" "}
-										from your area to make space for a new card.
+										{text(
+											"from your area to make space for a new card.",
+											"할 수 있습니다.",
+										)}
 									</li>
 								</p>
 
@@ -382,42 +456,67 @@ export default function RuleBook() {
 									isReady={true}
 								/>
 								<p className="text-slate-200 mb-4 mt-2">
-									This is how your area looks like in game (
+									{text(
+										"This is how your area looks like in game (",
+										"게임에서 내 구역은 다음처럼 보입니다 (",
+									)}
 									<span className="italic">
-										hover over cards to see their information
+										{text(
+											"hover over cards to see their information",
+											"카드에 마우스를 올리면 정보를 볼 수 있습니다",
+										)}
 									</span>
 									)
 								</p>
 								<ul className="list-disc list-inside text-slate-300 mb-8 ml-6">
 									<li className="my-2">
-										Your <b className="text-slate-200">current score</b> and{" "}
+										{text("Your", "내")}{" "}
 										<b className="text-slate-200">
-											number of{" "}
+											{text("current score", "현재 점수")}
+										</b>
+										{text(" and", "와")}{" "}
+										<b className="text-slate-200">
+											{text("number of", "보유한")}{" "}
 											<span
 												className="underline cursor-pointer"
 												onClick={handleBookmarkClick}
 												data-jump="magic-stones"
 											>
-												magic stones
+												{text("magic stones", "마법석")}
 											</span>
 										</b>{" "}
-										are displayed on top left below your username.
+										{text(
+											"are displayed on top left below your username.",
+											"수는 사용자 이름 아래 왼쪽 위에 표시됩니다.",
+										)}
 										<p className="text-slate-300/80 italic ml-8 mt-1">
-											You can also see current values of your magic stones and
-											total value of your magic stones. (This includes bonus
-											from card effects)
+											{text(
+												"You can also see current values of your magic stones and total value of your magic stones. (This includes bonus from card effects)",
+												"마법석의 현재 값과 총값도 볼 수 있습니다. 카드 효과 보너스가 포함됩니다.",
+											)}
 										</p>
 									</li>
 									<li className="my-2">
-										Your <b className="text-slate-200">summoned cards</b> are
-										displayed on the left indicated with current number of
-										summoned cards and max number of summoned cards for current
-										round.
+										{text("Your", "내")}{" "}
+										<b className="text-slate-200">
+											{text("summoned cards", "소환 카드")}
+										</b>
+										{text(
+											" are displayed on the left indicated with current number of summoned cards and max number of summoned cards for current round.",
+											"는 왼쪽에 표시되며, 현재 소환 카드 수와 이번 라운드의 최대 소환 카드 수가 함께 표시됩니다.",
+										)}
 									</li>
 									<li className="my-2">
-										Your <b className="text-slate-200">hand cards</b> are
-										displayed on the right. These cards are{" "}
-										<b className="text-slate-200">HIDDEN</b> from your opponent.
+										{text("Your", "내")}{" "}
+										<b className="text-slate-200">
+											{text("hand cards", "손패")}
+										</b>
+										{text(
+											" are displayed on the right. These cards are",
+											"는 오른쪽에 표시됩니다. 이 카드는 상대에게",
+										)}{" "}
+										<b className="text-slate-200">{text("HIDDEN", "비공개")}</b>
+										{text(" from your opponent.", "입니다.")}
 									</li>
 								</ul>
 								{/* End of Area Section */}
@@ -426,11 +525,13 @@ export default function RuleBook() {
 
 								{/* How to Play Section */}
 								<li className="text-xl font-semibold text-white my-8">
-									How to Play
+									{text("How to Play", "게임 방법")}
 								</li>
 								<p className="text-slate-300 mb-4">
-									The game is played over several rounds (max 10 rounds). Each
-									round is divided into 3 phases.
+									{text(
+										"The game is played over several rounds (max 10 rounds). Each round is divided into 3 phases.",
+										"게임은 여러 라운드에 걸쳐 진행되며 최대 10라운드까지 진행됩니다. 각 라운드는 3단계로 나뉩니다.",
+									)}
 								</p>
 								<p className="text-slate-100 text-[30px] mb-4">
 									<span
@@ -438,7 +539,7 @@ export default function RuleBook() {
 										data-jump="hunting-phase"
 										onClick={handleBookmarkClick}
 									>
-										Hunting
+										{text("Hunting", "사냥")}
 									</span>{" "}
 									<i className="fa-solid fa-arrow-right text-lg mx-1 align-middle" />{" "}
 									<span
@@ -446,7 +547,7 @@ export default function RuleBook() {
 										data-jump="action-phase"
 										onClick={handleBookmarkClick}
 									>
-										Action
+										{text("Action", "행동")}
 									</span>{" "}
 									<i className="fa-solid fa-arrow-right text-lg mx-1 align-middle" />{" "}
 									<span
@@ -454,22 +555,26 @@ export default function RuleBook() {
 										data-jump="resolution-phase"
 										onClick={handleBookmarkClick}
 									>
-										Resolution
+										{text("Resolution", "환기")}
 									</span>
 								</p>
 
 								<ol className="list-decimal list-inside text-slate-300 mb-4 ml-6">
 									{/* Hunting Phase */}
 									<li className="text-[20px]" id="hunting-phase">
-										Hunting Phase
+										{text("Hunting Phase", "사냥 단계")}
 									</li>
 									<p className="text-slate-300 mb-2 mt-2">
-										At the beginning of each round, as many cards as twice the
-										number of players are drawn from the draw pile.
+										{text(
+											"At the beginning of each round, as many cards as twice the number of players are drawn from the draw pile.",
+											"각 라운드가 시작될 때 플레이어 수의 2배만큼 카드를 덱에서 공개합니다.",
+										)}
 									</p>
 									<p className="text-slate-300/80 mb-4 ml-4">
-										If the draw pile runs out, the discarded pile will be
-										shuffled and reused.
+										{text(
+											"If the draw pile runs out, the discarded pile will be shuffled and reused.",
+											"덱이 떨어지면 버린 카드 더미를 섞어 다시 사용합니다.",
+										)}
 									</p>
 								</ol>
 
@@ -487,27 +592,44 @@ export default function RuleBook() {
 								/>
 
 								<p className="text-slate-300 text-sm mb-4 ml-6">
-									*Example - 8 cards revealed in a 4-player game. Purple player
-									has hunted <b className="text-slate-200">Agni</b> from fire
-									family and placed a marker on it.
+									{text(
+										"*Example - 8 cards revealed in a 4-player game. Purple player has hunted",
+										"*예시 - 4인 게임에서는 카드 8장이 공개됩니다. 보라 플레이어는 불 속성의",
+									)}{" "}
+									<b className="text-slate-200">{text("Agni", "아그니")}</b>
+									{text(
+										" from fire family and placed a marker on it.",
+										"를 사냥해 그 위에 마커를 놓았습니다.",
+									)}
 								</p>
 
 								<ol className="list-decimal list-inside text-slate-300 mb-4 ml-6">
 									<ul className="list-disc list-inside text-slate-300 mb-4 ml-6">
 										<li className="text-slate-300 mb-4 mt-2">
-											Starting from the first player, each player chooses a card
-											and places their player marker on it to{" "}
-											<b className="text-slate-200">"hunt"</b> it. Players may
-											not choose a card if there is already a player marker on
-											it.
+											{text(
+												"Starting from the first player, each player chooses a card and places their player marker on it to",
+												"선 플레이어부터 각 플레이어는 카드를 하나 선택하고 자신의 마커를 놓아",
+											)}{" "}
+											<b className="text-slate-200">
+												{text('"hunt"', '"사냥"')}
+											</b>
+											{text(
+												" it. Players may not choose a card if there is already a player marker on it.",
+												"합니다. 이미 플레이어 마커가 놓인 카드는 선택할 수 없습니다.",
+											)}
 										</li>
 										<li className="text-slate-300 mb-4 mt-2">
-											Then, from the last player, each player chooses a second
-											card and places their player marker on it.{" "}
+											{text(
+												"Then, from the last player, each player chooses a second card and places their player marker on it.",
+												"그다음 마지막 플레이어부터 각 플레이어가 두 번째 카드를 선택해 마커를 놓습니다.",
+											)}{" "}
 											<span className="text-green-400">
-												The order is <b>snake-draft</b> style such that last
-												player chooses two cards consecutively and the first
-												player chooses their second card at the end.
+												{text("The order is", "순서는")}{" "}
+												<b>{text("snake-draft", "스네이크 드래프트")}</b>
+												{text(
+													" style such that last player chooses two cards consecutively and the first player chooses their second card at the end.",
+													" 방식입니다. 마지막 플레이어가 두 장을 연속으로 고르고, 선 플레이어는 마지막에 두 번째 카드를 고릅니다.",
+												)}
 											</span>
 										</li>
 									</ul>
@@ -515,18 +637,21 @@ export default function RuleBook() {
 
 									{/* Action Phase */}
 									<li className="text-[20px]" id="action-phase" value={2}>
-										Action Phase
+										{text("Action Phase", "행동 단계")}
 									</li>
 
 									<ul className="list-disc list-inside text-slate-300 mb-4 ml-6">
 										<p className="text-slate-300 mb-4 mt-2">
-											After all players have placed their markers, the hunting
-											phase ends and the action phase begins. Starting from the
-											first player, each player can take as many actions as
-											desired during their turn.
+											{text(
+												"After all players have placed their markers, the hunting phase ends and the action phase begins. Starting from the first player, each player can take as many actions as desired during their turn.",
+												"모든 플레이어가 마커를 놓으면 사냥 단계가 끝나고 행동 단계가 시작됩니다. 선 플레이어부터 각 플레이어는 자신의 턴에 원하는 만큼 행동할 수 있습니다.",
+											)}
 										</p>
 										<li className="text-slate-300 mb-4 mt-2">
-											Players can take the following actions in any order:
+											{text(
+												"Players can take the following actions in any order:",
+												"플레이어는 다음 행동을 원하는 순서로 할 수 있습니다:",
+											)}
 											<ul className="list-disc list-inside text-slate-300 mb-4 ml-6">
 												<li className="text-slate-300 mb-4 mt-2">
 													<b
@@ -534,10 +659,12 @@ export default function RuleBook() {
 														data-jump="sell-card"
 														onClick={handleBookmarkClick}
 													>
-														Sell:
+														{text("Sell:", "판매:")}
 													</b>{" "}
-													Sell a card from your hunted cards for its stone
-													value.
+													{text(
+														"Sell a card from your hunted cards for its stone value.",
+														"사냥한 카드 중 하나를 판매해 해당 마법석을 얻습니다.",
+													)}
 												</li>
 												<li className="text-slate-300 mb-4 mt-2">
 													<b
@@ -545,10 +672,12 @@ export default function RuleBook() {
 														data-jump="tame-card"
 														onClick={handleBookmarkClick}
 													>
-														Tame:
+														{text("Tame:", "길들이기:")}
 													</b>{" "}
-													Tame a card on the board that you have hunted and
-													retrieve it to your hand.
+													{text(
+														"Tame a card on the board that you have hunted and retrieve it to your hand.",
+														"보드에서 사냥한 카드를 길들여서 손패로 가져옵니다.",
+													)}
 												</li>
 												<li className="text-slate-300 mb-4 mt-2">
 													<b
@@ -556,10 +685,12 @@ export default function RuleBook() {
 														data-jump="summon-card"
 														onClick={handleBookmarkClick}
 													>
-														Summon:
+														{text("Summon:", "소환:")}
 													</b>{" "}
-													Summon a card from your hand to your area by paying
-													its summoning cost.
+													{text(
+														"Summon a card from your hand to your area by paying its summoning cost.",
+														"소환 비용을 지불하고 손패의 카드를 자신의 구역에 소환합니다.",
+													)}
 												</li>
 												<li className="text-slate-300 mb-4 mt-2">
 													<b
@@ -567,31 +698,43 @@ export default function RuleBook() {
 														data-jump="remove-card"
 														onClick={handleBookmarkClick}
 													>
-														Remove:
+														{text("Remove:", "제거:")}
 													</b>{" "}
-													Remove a card from your area to free up space for
-													summoning.
+													{text(
+														"Remove a card from your area to free up space for summoning.",
+														"소환 공간을 만들기 위해 자신의 구역에서 카드를 제거합니다.",
+													)}
 												</li>
 											</ul>
 										</li>
 										<li className="text-slate-300 mb-2 mt-2">
-											Once player is done with their actions, the player must
-											click{" "}
+											{text(
+												"Once player is done with their actions, the player must click",
+												"행동을 마친 플레이어는 플레이어 구역 아래쪽의",
+											)}{" "}
 											<button className="text-xs py-1.5 px-4 rounded-lg bg-amber-600/80 hover:bg-amber-600 border border-amber-500/70 text-white font-semibold transition-colors cursor-pointer mx-1">
-												End Turn
+												{text("End Turn", "턴 종료")}
 											</button>
 											{""}
-											at the bottom of their player area.
+											{text(
+												"at the bottom of their player area.",
+												"버튼을 눌러야 합니다.",
+											)}
 										</li>
 										<b className="text-slate-200 ml-4">
-											NOTE: Players can't end a turn while player marker is on a
-											card; it MUST be retrieved by selling or taming that card.
+											{text(
+												"NOTE: Players can't end a turn while player marker is on a card; it MUST be retrieved by selling or taming that card.",
+												"참고: 플레이어 마커가 카드 위에 남아 있으면 턴을 종료할 수 없습니다. 해당 카드를 판매하거나 길들여서 반드시 회수해야 합니다.",
+											)}
 										</b>
 									</ul>
 								</ol>
 
 								<p className="text-slate-300 text-xl font-bold mb-4 mt-8">
-									Game Board example during action phase
+									{text(
+										"Game Board example during action phase",
+										"행동 단계의 게임 보드 예시",
+									)}
 								</p>
 								<GameBoard
 									zones={mockActionGameState.boardZones}
@@ -612,56 +755,78 @@ export default function RuleBook() {
 											className="text-slate-300 text-xl font-bold my-4"
 											id="sell-card"
 										>
-											Sell a card
+											{text("Sell a card", "카드 판매")}
 										</p>
 										<ul className="list-disc list-inside text-slate-300 mb-4 ml-6">
 											<li className="text-slate-300 mb-4 mt-2">
-												When player chooses to sell a card, the card is
-												discarded and the player immediately receives{" "}
+												{text(
+													"When player chooses to sell a card, the card is discarded and the player immediately receives",
+													"플레이어가 카드를 판매하면 그 카드는 버려지고 즉시",
+												)}{" "}
 												<span
 													className="cursor-pointer underline"
 													onClick={handleBookmarkClick}
 													data-jump="magic-stones"
 												>
-													magic stones
+													{text("magic stones", "마법석")}
 												</span>{" "}
-												by the card's family.
+												{text(
+													"by the card's family.",
+													"을 카드 속성에 따라 얻습니다.",
+												)}
 											</li>
 											<div className="flex items-center gap-1 mb-2 flex-wrap justify-start">
 												<div>
 													<div className="sprite fire-cards-header align-middle mx-1 x50" />
 													<p className="text-slate-300 text-center">
-														Fire cards → 3 red stones
+														{text(
+															"Fire cards -> 3 red stones",
+															"불 카드 -> 빨간 마법석 3개",
+														)}
 													</p>
 												</div>
 												<div>
 													<div className="sprite water-cards-header align-middle mx-1 x50" />
 													<p className="text-slate-300 text-center">
-														Water cards → 1 blue stone
+														{text(
+															"Water cards -> 1 blue stone",
+															"물 카드 -> 파란 마법석 1개",
+														)}
 													</p>
 												</div>
 												<div>
 													<div className="sprite earth-cards-header align-middle mx-1 x50" />
 													<p className="text-slate-300 text-center">
-														Earth cards → 4 red stones
+														{text(
+															"Earth cards -> 4 red stones",
+															"대지 카드 -> 빨간 마법석 4개",
+														)}
 													</p>
 												</div>
 												<div>
 													<div className="sprite wind-cards-header align-middle mx-1 x50" />
 													<p className="text-slate-300 text-center">
-														Wind cards → 1 red, 1 blue stones
+														{text(
+															"Wind cards -> 1 red, 1 blue stones",
+															"바람 카드 -> 빨간 마법석 1개, 파란 마법석 1개",
+														)}
 													</p>
 												</div>
 												<div>
 													<div className="sprite dragon-cards-header align-middle mx-1 x50" />
 													<p className="text-slate-300 text-center">
-														Dragon cards → 1 purple stone
+														{text(
+															"Dragon cards -> 1 purple stone",
+															"용 카드 -> 보라 마법석 1개",
+														)}
 													</p>
 												</div>
 											</div>
 											<li className="text-green-400 mb-4 mt-2">
-												REMINDER: You cannot have more than 4 magic stones,
-												regardless of their type(s).
+												{text(
+													"REMINDER: You cannot have more than 4 magic stones, regardless of their type(s).",
+													"주의: 종류와 관계없이 마법석은 4개보다 많이 보유할 수 없습니다.",
+												)}
 											</li>
 										</ul>
 										{/* End of Action Phase - sell a card */}
@@ -671,15 +836,20 @@ export default function RuleBook() {
 											className="text-slate-300 text-xl font-bold my-4"
 											id="tame-card"
 										>
-											Tame a card
+											{text("Tame a card", "카드 길들이기")}
 										</p>
 										<ul className="list-disc list-inside text-slate-300 mb-4 ml-6">
 											<li className="text-slate-300 mb-4 mt-2">
-												Tamed card is retrieved to player's hand and becomes
-												hidden from other players.
+												{text(
+													"Tamed card is retrieved to player's hand and becomes hidden from other players.",
+													"길들인 카드는 플레이어의 손패로 들어가며 다른 플레이어에게 보이지 않습니다.",
+												)}
 											</li>
 											<li className="text-green-400 mb-4 mt-2">
-												REMINDER: There is no hand limit.
+												{text(
+													"REMINDER: There is no hand limit.",
+													"주의: 손패 제한은 없습니다.",
+												)}
 											</li>
 										</ul>
 										{/* End of Action Phase - tame a card */}
@@ -687,7 +857,10 @@ export default function RuleBook() {
 								</ol>
 
 								<p className="text-slate-300 text-xl font-bold mb-4 mt-8">
-									Player Area example during action phase
+									{text(
+										"Player Area example during action phase",
+										"행동 단계의 플레이어 구역 예시",
+									)}
 								</p>
 								<PlayerArea
 									player={player}
@@ -706,54 +879,73 @@ export default function RuleBook() {
 											className="text-slate-300 text-xl font-bold my-4"
 											id="summon-card"
 										>
-											Summon a Card
+											{text("Summon a Card", "카드 소환")}
 										</p>
 										<ul className="list-disc list-inside text-slate-300 mb-4 ml-6">
 											<li className="text-slate-300 mb-4 mt-2">
-												If your{" "}
+												{text("If your", "내")}{" "}
 												<span
 													className="cursor-pointer underline"
 													onClick={handleBookmarkClick}
 													data-jump="player-area"
 												>
-													area
+													{text("area", "구역")}
 												</span>{" "}
-												is full, you cannot summon a card unless you remove a
-												card from your area first.
+												{text(
+													"is full, you cannot summon a card unless you remove a card from your area first.",
+													"이 가득 찼다면 먼저 구역의 카드를 제거하지 않는 한 새 카드를 소환할 수 없습니다.",
+												)}
 											</li>
 											<li className="text-green-400 mb-4 mt-2">
-												IMPORTANT: The number of areas you have is equal to the
-												number of the current round.
+												{text(
+													"IMPORTANT: The number of areas you have is equal to the number of the current round.",
+													"중요: 보유할 수 있는 구역 카드 수는 현재 라운드 수와 같습니다.",
+												)}
 											</li>
 											<li className="text-slate-300 mb-4 mt-2">
-												Pay as many magic stones as required by the card's
-												summoning cost to summon into your area.
+												{text(
+													"Pay as many magic stones as required by the card's summoning cost to summon into your area.",
+													"카드의 소환 비용 이상으로 마법석을 지불해 자신의 구역에 소환합니다.",
+												)}
 											</li>
 											<li className="text-slate-300 mb-4 mt-2">
-												Even if you pay more than the cost, you don't get any
-												change.
+												{text(
+													"Even if you pay more than the cost, you don't get any change.",
+													"비용보다 더 많이 지불해도 거스름은 받지 않습니다.",
+												)}
 											</li>
 											<li className="text-slate-300 mb-4 mt-2">
-												You can only summon one card at a time, even if there's
-												remaining value from magic stones that you paid. You can
-												summon another card by paying its cost again with other
-												magic stones.
+												{text(
+													"You can only summon one card at a time, even if there's remaining value from magic stones that you paid. You can summon another card by paying its cost again with other magic stones.",
+													"지불한 마법석 값이 남더라도 한 번에 한 장만 소환할 수 있습니다. 다른 마법석으로 다시 비용을 지불하면 다른 카드를 소환할 수 있습니다.",
+												)}
 												<p className="text-slate-300/80 italic ml-6 mt-1">
-													You can try summoning a card from{" "}
-													<b>Player Area example</b> above and see how cost
-													payment works.
+													{text("You can try summoning a card from", "위의")}{" "}
+													<b>
+														{text("Player Area example", "플레이어 구역 예시")}
+													</b>
+													{text(
+														" above and see how cost payment works.",
+														"에서 카드를 소환해 비용 지불이 어떻게 작동하는지 확인할 수 있습니다.",
+													)}
 												</p>
 											</li>
 											<li className="text-slate-300 mb-4 mt-2 font-bold">
-												NOTE: The cost of the card can be reduced by card
-												effects, and these effects can stack. However, the cost
-												cannot be reduced below 0.
+												{text(
+													"NOTE: The cost of the card can be reduced by card effects, and these effects can stack. However, the cost cannot be reduced below 0.",
+													"참고: 카드 비용은 카드 효과로 감소할 수 있고, 이러한 효과는 중첩될 수 있습니다. 단, 비용은 0보다 낮아질 수 없습니다.",
+												)}
 											</li>
 											<li className="text-slate-300 mb-4 mt-2">
-												Resolve the Instant effect
+												{text(
+													"Resolve the Instant effect",
+													"소환한 카드에 즉발 효과가 있다면",
+												)}
 												<div className="sprite description-instant inline-block align-middle mx-1" />
-												of the summoned card, if any. If instant effect cannot
-												be resolved immediately, player cannot summon that card.
+												{text(
+													"of the summoned card, if any. If instant effect cannot be resolved immediately, player cannot summon that card.",
+													"그 효과를 발동합니다. 즉발 효과를 바로 발동할 수 없다면 그 카드는 소환할 수 없습니다.",
+												)}
 											</li>
 										</ul>
 										{/* End of Action Phase - summon a card */}
@@ -762,19 +954,29 @@ export default function RuleBook() {
 											className="text-slate-300 text-xl font-bold my-4"
 											id="remove-card"
 										>
-											Remove a Card
+											{text("Remove a Card", "카드 제거")}
 										</p>
 										<ul className="list-disc list-inside text-slate-300 mb-4 ml-6">
 											<li className="text-slate-300 mb-4 mt-2">
-												Discards a summoned card from a player's own area
+												{text(
+													"Discards a summoned card from a player's own area",
+													"플레이어 자신의 구역에 있는 소환 카드를 버립니다.",
+												)}
 											</li>
 											<li className="text-slate-300 mb-4 mt-2">
-												The cost required to remove a card is equal to the
-												number of current round.
+												{text(
+													"The cost required to remove a card is equal to the number of current round.",
+													"카드를 제거하는 데 필요한 비용은 현재 라운드 수와 같습니다.",
+												)}
 												<p className="text-slate-300/80 italic ml-6 mt-1">
-													You can try removing a card in{" "}
-													<b>Player Area example</b> above and see it costs 5 in
-													5th round
+													{text("You can try removing a card in", "위의")}{" "}
+													<b>
+														{text("Player Area example", "플레이어 구역 예시")}
+													</b>
+													{text(
+														" above and see it costs 5 in 5th round",
+														"에서 카드를 제거해 5라운드에는 비용이 5임을 확인할 수 있습니다.",
+													)}
 												</p>
 											</li>
 										</ul>
@@ -783,42 +985,57 @@ export default function RuleBook() {
 
 									{/* Resolution Phase */}
 									<li className="text-[20px]" id="resolution-phase" value={3}>
-										Resolution Phase
+										{text("Resolution Phase", "환기 단계")}
 									</li>
 									<ul className="list-disc list-inside text-slate-300 mb-4 ml-6">
 										<div className="flex items-center gap-1 mb-2 mt-3">
 											<div className="sprite description-active align-middle mx-1 x150" />
 											<p className="text-slate-300 text-start ml-2">
-												From the first player, each player takes turns to
-												resolve the active effects of summoned cards.
+												{text(
+													"From the first player, each player takes turns to resolve the active effects of summoned cards.",
+													"선 플레이어부터 각 플레이어는 차례대로 소환 카드의 환기 효과를 발동합니다.",
+												)}
 											</p>
 										</div>
 										<li className="text-slate-300 mb-4 mt-2">
-											Active effect is triggered once per round during
-											resolution phase.
+											{text(
+												"Active effect is triggered once per round during resolution phase.",
+												"환기 효과는 환기 단계 동안 라운드마다 한 번 사용할 수 있습니다.",
+											)}
 										</li>
 										<li className="text-slate-300 mb-4 mt-2">
-											Players can choose to activate in any order they prefer.
+											{text(
+												"Players can choose to activate in any order they prefer.",
+												"플레이어는 원하는 순서로 효과를 발동할 수 있습니다.",
+											)}
 											<p className="text-slate-300/80 italic ml-6 mt-1">
-												TIP: Order of activation can be crucial in maximizing as
-												they can chain effectively with one another in specific
-												order.
+												{text(
+													"TIP: Order of activation can be crucial in maximizing as they can chain effectively with one another in specific order.",
+													"팁: 특정 순서로 효과를 연결하면 효율이 크게 달라질 수 있으므로 발동 순서가 중요합니다.",
+												)}
 											</p>
 										</li>
 										<li className="text-slate-300 mb-4 mt-2">
-											If the triggering effect is not resolved, the triggered
-											effect is not activated and is skipped.
+											{text(
+												"If the triggering effect is not resolved, the triggered effect is not activated and is skipped.",
+												"발동 조건이나 효과를 해결할 수 없다면 해당 효과는 발동하지 않고 건너뜁니다.",
+											)}
 										</li>
 										<li className="text-slate-300 mb-4 mt-2">
-											Once player has activated all active effects of summoned
-											cards, the next player takes their turn.
+											{text(
+												"Once player has activated all active effects of summoned cards, the next player takes their turn.",
+												"플레이어가 소환 카드의 환기 효과를 모두 사용하면 다음 플레이어가 차례를 진행합니다.",
+											)}
 										</li>
 									</ul>
 									{/* End of Resolution Phase */}
 								</ol>
 								{/* End of How to Play Section */}
 								<p className="text-slate-300 text-xl font-bold mb-4 mt-8">
-									Player Area example during resolution phase
+									{text(
+										"Player Area example during resolution phase",
+										"환기 단계의 플레이어 구역 예시",
+									)}
 								</p>
 								<PlayerArea
 									player={player}
@@ -835,21 +1052,31 @@ export default function RuleBook() {
 
 								{/* Game End Section */}
 								<li className="text-xl font-semibold text-white my-8">
-									End of Game and Victory
+									{text("End of Game and Victory", "게임 종료와 승리")}
 								</li>
 								<p className="text-slate-300 font-bold mb-4 mt-8">
-									If the end game condition has been met at the end of the
-									round, the game ends.
+									{text(
+										"If the end game condition has been met at the end of the round, the game ends.",
+										"라운드 종료 시 게임 종료 조건이 충족되면 게임이 끝납니다.",
+									)}
 									<br />
-									There are two kinds of end game conditions:
+									{text(
+										"There are two kinds of end game conditions:",
+										"게임 종료 조건은 두 가지입니다:",
+									)}
 								</p>
 								<ul className="list-disc list-inside text-slate-300 mb-4 ml-6">
 									<li className="text-slate-300 mb-2 mt-2">
-										Any player has a score of 60 or more at the end of the
-										round.
+										{text(
+											"Any player has a score of 60 or more at the end of the round.",
+											"라운드 종료 시 어떤 플레이어든 60점 이상입니다.",
+										)}
 									</li>
 									<li className="text-slate-300 mb-2 mt-2">
-										Or, the 10th round ends.
+										{text(
+											"Or, the 10th round ends.",
+											"또는 10라운드가 끝납니다.",
+										)}
 									</li>
 								</ul>
 
@@ -857,7 +1084,9 @@ export default function RuleBook() {
 								<div className="relative bg-slate-900 border border-slate-600/80 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
 									{/* Header */}
 									<div className="px-6 py-4 border-b border-slate-700/60 flex items-center justify-between">
-										<h2 className="text-white font-bold text-lg">Game Over</h2>
+										<h2 className="text-white font-bold text-lg">
+											{text("Game Over", "게임 종료")}
+										</h2>
 										<button className="text-slate-400 hover:text-white transition-colors cursor-pointer">
 											<i className="fa-solid fa-xmark" />
 										</button>
@@ -867,8 +1096,9 @@ export default function RuleBook() {
 									<div className="px-6 py-4 flex flex-col gap-3">
 										{ranked.map((p) => {
 											const medal = RANK_MEDAL[p.rank] ?? `#${p.rank}`;
-											const rankLabel =
-												p.rank === 1
+											const rankLabel = ko
+												? `${p.rank}위`
+												: p.rank === 1
 													? "1st"
 													: p.rank === 2
 														? "2nd"
@@ -898,7 +1128,7 @@ export default function RuleBook() {
 																{p.score}
 															</span>
 															<span className="text-slate-400 text-xs ml-1">
-																pts
+																{text("pts", "점")}
 															</span>
 														</div>
 													</div>
@@ -906,11 +1136,12 @@ export default function RuleBook() {
 													{/* Summoned cards */}
 													<div>
 														<span className="text-slate-500 text-[10px] uppercase tracking-wider block mb-2">
-															Summoned ({p.summonedCards.length})
+															{text("Summoned", "소환 카드")} (
+															{p.summonedCards.length})
 														</span>
 														{p.summonedCards.length === 0 ? (
 															<span className="text-slate-600 text-xs">
-																None
+																{text("None", "없음")}
 															</span>
 														) : (
 															<div className="flex flex-wrap gap-1.5">
@@ -933,35 +1164,47 @@ export default function RuleBook() {
 									{/* Footer */}
 									<div className="px-6 py-4 border-t border-slate-700/60 flex justify-end">
 										<button className="px-5 py-2 bg-slate-700 hover:bg-slate-600 border border-slate-600/70 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer">
-											Close
+											{text("Close", "닫기")}
 										</button>
 									</div>
 								</div>
 								{/* End of Gameover Modal example */}
 
 								<p className="text-slate-300 mb-4 mt-4">
-									At the end of the game, player with the highest score wins. If
-									there is a tie, the player with more summoned cards wins. If
-									there's still a tie, then the tied players share the victory.
+									{text(
+										"At the end of the game, player with the highest score wins. If there is a tie, the player with more summoned cards wins. If there's still a tie, then the tied players share the victory.",
+										"게임 종료 시 점수가 가장 높은 플레이어가 승리합니다. 동점이면 소환 카드가 더 많은 플레이어가 승리합니다. 그래도 동점이면 해당 플레이어들이 공동 승리합니다.",
+									)}
 								</p>
 								<p className="text-slate-300/80 mb-4 ml-6">
-									Note that even if <b>Player 3</b> and <b>Player 2</b> have the
-									same score, <b>Player 2</b> wins because <b>Player 2</b> has
-									more summoned cards than <b>Player 3</b>.
+									{text("Note that even if", "예를 들어")}{" "}
+									<b>{text("Player 3", "플레이어 3")}</b>
+									{text(" and", "과")} <b>{text("Player 2", "플레이어 2")}</b>
+									{text(" have the same score,", "가 같은 점수라도")}{" "}
+									<b>{text("Player 2", "플레이어 2")}</b>
+									{text(" wins because", "가 승리합니다. 왜냐하면")}{" "}
+									<b>{text("Player 2", "플레이어 2")}</b>
+									{text(" has more summoned cards than", "가")}{" "}
+									<b>{text("Player 3", "플레이어 3")}</b>
+									{text(".", "보다 소환 카드가 더 많기 때문입니다.")}
 								</p>
 
 								{/* End of Game End Section */}
 
 								<hr className="border-slate-400/80 my-6" />
-								
+
 								{/* Card Repo - All Cards */}
-								<li className="text-xl font-semibold text-white my-8" id="all-cards">
-									Card Repository
+								<li
+									className="text-xl font-semibold text-white my-8"
+									id="all-cards"
+								>
+									{text("Card Repository", "카드 목록")}
 								</li>
 								<p className="text-slate-300 mb-4">
-									Here you can find all the cards in the game sorted by their
-									family. You can hover on each card to see its
-									details and effects.
+									{text(
+										"Here you can find all the cards in the game sorted by their family. You can hover on each card to see its details and effects.",
+										"게임의 모든 카드를 속성별로 정렬해 볼 수 있습니다. 각 카드에 마우스를 올리면 세부 정보와 효과를 확인할 수 있습니다.",
+									)}
 								</p>
 								<div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 gap-2">
 									{Object.values(CardRepo).map((card) => (

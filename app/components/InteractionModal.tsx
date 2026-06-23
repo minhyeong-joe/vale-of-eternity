@@ -13,6 +13,7 @@ import type {
 import { CardImage } from "./CardStack";
 import { CardRepo } from "../data/CardRepo";
 import { StoneIcon } from "./StoneRow";
+import { useI18n } from "../i18n";
 
 // Sprite tokens for known choice option labels
 type LabelToken = string | { sprite: string };
@@ -143,6 +144,7 @@ export function InteractionModal({
 	players,
 	onRespond,
 }: InteractionModalProps) {
+	const { t, cardName } = useI18n();
 	const [selectedCards, setSelectedCards] = useState<number[]>([]);
 	const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
 	const [stoneAdj, setStoneAdj] = useState<Partial<StoneCount>>({});
@@ -153,7 +155,7 @@ export function InteractionModal({
 			<div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
 				<div className="bg-slate-800/90 border border-slate-600/80 rounded-xl shadow-2xl px-8 py-5 text-center">
 					<p className="text-slate-300 text-lg animate-pulse">
-						Waiting for another player…
+						{t("waitingForPlayer")}
 					</p>
 				</div>
 			</div>,
@@ -206,20 +208,22 @@ export function InteractionModal({
 				<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 				<div className="relative bg-slate-800/98 border border-amber-500/60 rounded-xl shadow-2xl p-5 flex flex-col items-center gap-4 min-w-[240px]">
 					<h3 className="text-amber-300 font-bold text-sm text-center">
-						Stone limit reached (cap: {cap})
+						{t("stoneLimitReached", { cap })}
 					</h3>
 					<p className="text-slate-400 text-xs text-center">
-						Discard {excess} stone{excess !== 1 ? "s" : ""} — choose which to
-						keep
+						{t("discardStonesKeep", {
+							count: excess,
+							plural: excess !== 1 ? "s" : "",
+						})}
 					</p>
 					<p
 						className={`text-[12px] font-bold ${overCap ? "text-rose-400" : underCap ? "text-rose-400" : "text-green-400"}`}
 					>
-						Total: {keptTotal} / {cap}
+						{t("total")}: {keptTotal} / {cap}
 					</p>
 					{underCap && (
 						<p className="text-rose-400 text-[10px]">
-							You have discarded too many stones
+							{t("tooManyStones")}
 						</p>
 					)}
 					<div className="flex gap-5">
@@ -251,7 +255,7 @@ export function InteractionModal({
 						onClick={() => onRespond(kept)}
 						className="px-6 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
 					>
-						Confirm
+						{t("confirm")}
 					</button>
 				</div>
 			</div>,
@@ -269,7 +273,7 @@ export function InteractionModal({
 				<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 				<div className="relative bg-slate-800/98 border border-slate-600/80 rounded-xl shadow-2xl p-5 flex flex-col gap-3 min-w-[220px]">
 					<h3 className="text-white font-bold text-sm text-center">
-						Choose a target
+						{t("chooseTarget")}
 					</h3>
 					{targets.map((p) => (
 						<PlayerBtn key={p.id} player={p} onClick={() => onRespond(p.id)} />
@@ -314,11 +318,11 @@ export function InteractionModal({
 				<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 				<div className="relative bg-slate-800/98 border border-slate-600/80 rounded-xl shadow-2xl p-5 flex flex-col gap-3 min-w-[220px]">
 					<h3 className="text-white font-bold text-sm text-center">
-						{isMulti ? `Choose ${pickCount} options` : "Choose an option"}
+						{isMulti ? t("chooseOptions", { count: pickCount }) : t("chooseOption")}
 					</h3>
 					{isMulti && (
 						<p className="text-slate-500 text-[10px] text-center">
-							{selectedOptions.length} / {pickCount} selected
+							{selectedOptions.length} / {pickCount} {t("selected")}
 						</p>
 					)}
 					<div className="flex flex-col gap-2">
@@ -332,11 +336,11 @@ export function InteractionModal({
 										key={opt}
 										onClick={() => handleOptionClick(opt)}
 										className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 hover:border-amber-500 text-slate-200 hover:text-white text-xs font-medium transition-colors cursor-pointer group"
-										title={card.name}
+										title={cardName(card)}
 									>
 										<CardImage card={card} width={108} height={165} />
 										<span className="font-semibold group-hover:underline">
-											{card.name}
+											{cardName(card)}
 										</span>
 									</button>
 								);
@@ -428,7 +432,7 @@ export function InteractionModal({
 							onClick={() => onRespond(selectedOptions)}
 							className="px-6 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
 						>
-							Confirm
+							{t("confirm")}
 						</button>
 					)}
 				</div>
@@ -469,7 +473,7 @@ export function InteractionModal({
 				<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 				<div className="relative bg-slate-800/98 border border-slate-600/80 rounded-xl shadow-2xl p-5 flex flex-col items-center gap-3 max-w-sm">
 					<h3 className="text-white font-bold text-sm text-center">
-						{ctx.prompt}
+						{String(ctx.prompt ?? t("chooseCard"))}
 					</h3>
 					<div className="flex flex-wrap gap-2 justify-center">
 						{cards.map((c) => (
@@ -489,7 +493,7 @@ export function InteractionModal({
 						}}
 						className="px-6 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
 					>
-						Confirm
+						{t("confirm")}
 					</button>
 				</div>
 			</div>,
@@ -507,10 +511,10 @@ export function InteractionModal({
 				<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 				<div className="relative bg-slate-800/98 border border-slate-600/80 rounded-xl shadow-2xl p-5 flex flex-col items-center gap-3 max-w-sm">
 					<h3 className="text-white font-bold text-sm text-center">
-						{ctx.prompt}
+						{String(ctx.prompt ?? t("chooseCard"))}
 					</h3>
 					<p className="text-slate-500 text-[10px]">
-						{selectedCards.length} / {maxCount} selected
+						{selectedCards.length} / {maxCount} {t("selected")}
 					</p>
 					<div className="flex flex-wrap gap-2 justify-center">
 						{cards.map((c) => (
@@ -527,7 +531,7 @@ export function InteractionModal({
 						onClick={() => onRespond(selectedCards)}
 						className="px-6 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
 					>
-						Confirm
+						{t("confirm")}
 					</button>
 				</div>
 			</div>,

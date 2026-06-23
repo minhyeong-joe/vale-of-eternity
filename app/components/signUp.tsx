@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useI18n } from "../i18n";
 
 const signUpSchema = z
 	.object({
@@ -26,6 +27,7 @@ interface SignUpProps {
 }
 
 export function SignUp({ onSubmit, onSwitchToSignIn }: SignUpProps) {
+	const { t } = useI18n();
 	const {
 		register,
 		handleSubmit,
@@ -52,12 +54,12 @@ export function SignUp({ onSubmit, onSwitchToSignIn }: SignUpProps) {
 			{/* Email */}
 			<div>
 				<label className="block text-sm font-medium text-slate-300 mb-2">
-					Email
+					{t("email")}
 				</label>
 				<input
 					{...register("email")}
 					type="email"
-					placeholder="Enter your email"
+					placeholder={t("enterEmail")}
 					className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
 				/>
 				{errors.email && (
@@ -68,12 +70,12 @@ export function SignUp({ onSubmit, onSwitchToSignIn }: SignUpProps) {
 			{/* Username */}
 			<div>
 				<label className="block text-sm font-medium text-slate-300 mb-2">
-					Username
+					{t("username")}
 				</label>
 				<input
 					{...register("username")}
 					type="text"
-					placeholder="Choose a username"
+					placeholder={t("chooseUsername")}
 					className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
 				/>
 				{errors.username && (
@@ -84,12 +86,12 @@ export function SignUp({ onSubmit, onSwitchToSignIn }: SignUpProps) {
 			{/* Password */}
 			<div>
 				<label className="block text-sm font-medium text-slate-300 mb-2">
-					Password
+					{t("password")}
 				</label>
 				<input
 					{...register("password")}
 					type="password"
-					placeholder="Create a password"
+					placeholder={t("createPassword")}
 					className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
 				/>
 				{errors.password && (
@@ -100,12 +102,12 @@ export function SignUp({ onSubmit, onSwitchToSignIn }: SignUpProps) {
 			{/* Confirm Password */}
 			<div>
 				<label className="block text-sm font-medium text-slate-300 mb-2">
-					Confirm Password
+					{t("confirmPassword")}
 				</label>
 				<input
 					{...register("confirmPassword")}
 					type="password"
-					placeholder="Confirm your password"
+					placeholder={t("confirmYourPassword")}
 					className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
 				/>
 				{errors.confirmPassword && (
@@ -126,19 +128,19 @@ export function SignUp({ onSubmit, onSwitchToSignIn }: SignUpProps) {
 				disabled={isSubmitting}
 				className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed"
 			>
-				{isSubmitting ? "Signing up..." : "Sign Up"}
+				{isSubmitting ? `${t("signUp")}...` : t("signUp")}
 			</button>
 
 			{/* Toggle Link */}
 			<div className="text-center mt-4">
 				<p className="text-slate-400">
-					Already have an account?{" "}
+					{t("hasAccount")}{" "}
 					<button
 						type="button"
 						onClick={onSwitchToSignIn}
 						className="text-blue-400 hover:text-blue-300 font-semibold cursor-pointer"
 					>
-						Sign In
+						{t("signIn")}
 					</button>
 				</p>
 			</div>

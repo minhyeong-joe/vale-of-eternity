@@ -1,9 +1,9 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import type { Phase, Player, GameStatus } from "../types/game";
-import type { GamePace } from "./CreateRoomModal";
 import { RoomSettingsModal } from "./RoomSettingsModal";
-import type { RoomSettingsFormData } from "./RoomSettingsModal";
+import type { GamePace, RoomSettingsFormData } from "./RoomSettingsModal";
+import { useI18n } from "../i18n";
 
 // ─── Phase config ──────────────────────────────────────────────────────────
 
@@ -27,10 +27,10 @@ const PHASE_CFG: Partial<
 	},
 };
 
-const PACE_CFG: Record<GamePace, { label: string; icon: string }> = {
-	chill: { label: "Chill (no limit)", icon: "fa-solid fa-mug-hot" },
-	slow: { label: "Slow (2 min/turn)", icon: "fa-solid fa-hourglass-half" },
-	fast: { label: "Fast (1 min/turn)", icon: "fa-solid fa-bolt" },
+const PACE_CFG: Record<GamePace, { icon: string }> = {
+	chill: { icon: "fa-solid fa-mug-hot" },
+	slow: { icon: "fa-solid fa-hourglass-half" },
+	fast: { icon: "fa-solid fa-bolt" },
 };
 
 // ─── Props ─────────────────────────────────────────────────────────────────
@@ -82,6 +82,7 @@ export function GameHeader({
 	onReady,
 	roomPlayers,
 }: GameHeaderProps) {
+	const { t, phaseName } = useI18n();
 	const [showSettings, setShowSettings] = useState(false);
 	const [tooltipPos, setTooltipPos] = useState<{
 		left: number;
@@ -137,6 +138,9 @@ export function GameHeader({
 	const paceConf = pace ? PACE_CFG[pace] : null;
 	const activePlayer = players.find((p) => p.id === activePlayerId);
 	const isMyTurn = activePlayerId === myPlayerId;
+	const paceLabel = pace
+		? `${t(pace)} (${t(`${pace}Desc` as "chillDesc" | "slowDesc" | "fastDesc")})`
+		: "";
 
 	const isAllReady = roomPlayers ? roomPlayers.every((p) => p.isReady) : false;
 	const amIReady = roomPlayers
@@ -184,7 +188,7 @@ export function GameHeader({
 								disabled={!canStartGame}
 							>
 								<i className="fa-solid fa-play text-[11px]" />
-								{status === "finished" ? "New Game" : "Start Game"}
+								{status === "finished" ? t("newGame") : t("startGame")}
 							</button>
 						) : (
 							<button
@@ -196,7 +200,7 @@ export function GameHeader({
 								}`}
 							>
 								<i className={`fa-solid ${amIReady ? "fa-xmark" : "fa-check"} text-[11px]`} />
-								{amIReady ? "Cancel Ready" : "Ready"}
+								{amIReady ? t("cancelReady") : t("ready")}
 							</button>
 						)
 					) : (
@@ -205,7 +209,7 @@ export function GameHeader({
 							{/* Round */}
 							<div className="flex items-center gap-1.5 text-sm text-slate-300">
 								<i className="fa-regular fa-circle-dot text-slate-500 text-xs" />
-								Round <strong className="text-white">{round}</strong>/10
+								{t("round")} <strong className="text-white">{round}</strong>/10
 							</div>
 
 							{/* Phase badge */}
@@ -214,7 +218,7 @@ export function GameHeader({
 									className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${phaseConf.colorClass}`}
 								>
 									<i className={`${phaseConf.icon} text-[10px]`} />
-									{phaseConf.label} Phase
+									{t("phase", { phase: phaseName(phase as Phase) })}
 								</span>
 							)}
 
@@ -224,11 +228,11 @@ export function GameHeader({
 									{isMyTurn ? (
 										<span className="text-emerald-300 text-xs font-bold animate-pulse">
 											<i className="fa-solid fa-bolt mr-1 text-[10px]" />
-											Your Turn!
+											{t("yourTurnBang")}
 										</span>
 									) : (
 										<span className="text-slate-400 text-xs">
-											{activePlayer.username}'s turn
+											{t("playerTurn", { name: activePlayer.username })}
 										</span>
 									)}
 								</div>
@@ -266,10 +270,10 @@ export function GameHeader({
 						<button
 							onClick={() => setShowSettings(true)}
 							className="flex items-center gap-1.5 text-slate-400 hover:text-white text-sm transition-colors cursor-pointer whitespace-nowrap"
-							title="Room Settings"
+							title={t("roomSettings")}
 						>
 							<i className="fa-solid fa-gear" />
-							<span>Settings</span>
+							<span>{t("settings")}</span>
 						</button>
 					)}
 
@@ -278,14 +282,14 @@ export function GameHeader({
 						className="flex items-center gap-1.5 text-slate-400 hover:text-white text-sm transition-colors cursor-pointer whitespace-nowrap"
 					>
 						<i className="fa-solid fa-right-from-bracket" />
-						<span>Leave</span>
+						<span>{t("leave")}</span>
 					</button>
 				</div>
 
 				<button
 					onClick={handleMenuToggle}
 					className="sm:hidden flex items-center justify-center w-8 h-8 text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer flex-shrink-0"
-					aria-label={menuOpen ? "Close menu" : "Open menu"}
+					aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
 					aria-expanded={menuOpen}
 				>
 					<i className={`fa-solid ${menuOpen ? "fa-xmark" : "fa-bars"} text-lg`} />
@@ -324,25 +328,25 @@ export function GameHeader({
 										{roomHost && (
 											<div className="flex items-center gap-2 text-xs text-slate-300">
 												<i className="fa-solid fa-user text-slate-500 w-4 text-center" />
-												<span>Host: <span className="text-white font-medium">{roomHost}</span></span>
+												<span>{t("host")}: <span className="text-white font-medium">{roomHost}</span></span>
 											</div>
 										)}
 										{paceConf && (
 											<div className="flex items-center gap-2 text-xs text-slate-300">
 												<i className={`${paceConf.icon} text-slate-500 w-4 text-center`} />
-												<span>{paceConf.label}</span>
+												<span>{paceLabel}</span>
 											</div>
 										)}
 										<div className="flex items-center gap-2 text-xs text-slate-300">
 											{isPrivate ? (
 												<>
 													<i className="fa-solid fa-lock text-amber-500/80 w-4 text-center" />
-													<span className="text-amber-400/90">Private</span>
+													<span className="text-amber-400/90">{t("private")}</span>
 												</>
 											) : (
 												<>
 													<i className="fa-solid fa-lock-open text-slate-500 w-4 text-center" />
-													<span>Public</span>
+													<span>{t("public")}</span>
 												</>
 											)}
 										</div>
@@ -358,7 +362,7 @@ export function GameHeader({
 									className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-700/30 transition-colors duration-200 cursor-pointer text-left"
 								>
 									<i className="fa-solid fa-gear w-4 text-center" />
-									Settings
+									{t("settings")}
 								</button>
 							)}
 
@@ -368,7 +372,7 @@ export function GameHeader({
 								className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-700/30 transition-colors duration-200 cursor-pointer text-left"
 							>
 								<i className="fa-solid fa-right-from-bracket w-4 text-center" />
-								Leave
+								{t("leave")}
 							</button>
 						</div>
 					</div>,
@@ -395,7 +399,7 @@ export function GameHeader({
 								<div className="flex items-center gap-2 text-xs text-slate-300">
 									<i className="fa-solid fa-user text-slate-500 w-3 text-center" />
 									<span>
-										Host:{" "}
+										{t("host")}:{" "}
 										<span className="text-white font-medium">{roomHost}</span>
 									</span>
 								</div>
@@ -405,19 +409,19 @@ export function GameHeader({
 									<i
 										className={`${paceConf.icon} text-slate-500 w-3 text-center`}
 									/>
-									<span>{paceConf.label}</span>
+									<span>{paceLabel}</span>
 								</div>
 							)}
 							<div className="flex items-center gap-2 text-xs text-slate-300">
 								{isPrivate ? (
 									<>
 										<i className="fa-solid fa-lock text-amber-500/80 w-3 text-center" />
-										<span className="text-amber-400/90">Private</span>
+										<span className="text-amber-400/90">{t("private")}</span>
 									</>
 								) : (
 									<>
 										<i className="fa-solid fa-lock-open text-slate-500 w-3 text-center" />
-										<span>Public</span>
+										<span>{t("public")}</span>
 									</>
 								)}
 							</div>

@@ -37,6 +37,7 @@ import { CardRepo as C } from "../data/CardRepo";
 import type { RoomSettingsFormData } from "../components/RoomSettingsModal";
 import "./gameRoom.css";
 import { set } from "zod";
+import { useI18n } from "../i18n";
 
 function playAudio(src: string) {
 	new Audio(src).play().catch(() => {});
@@ -71,6 +72,10 @@ function buildWaitingState(roomDetail: RoomDetail | null): GameState {
 		hand: [],
 		handCount: 0,
 		activeEffectsUsed: [],
+		stoneValueBonus: { red: 0, blue: 0, purple: 0 },
+		stoneOverrides: [],
+		costReductionAll: 0,
+		costReductionByFamily: {},
 		isFirstPlayer: i === 0,
 		isCurrentTurn: false,
 		isReady: p.isReady ?? false,
@@ -311,19 +316,11 @@ export function meta({}: Route.MetaArgs) {
 	];
 }
 
-const interactionLabel: Record<string, string> = {
-	target: "choose a target",
-	card: "choose a card",
-	cards: "choose cards",
-	choice: "make a choice",
-	discardThenSummon: "discard then summon",
-	stoneOverflow: "discard excess stones",
-};
-
 export default function GameRoom() {
 	const location = useLocation();
 	const navigate = useNavigate();
 	const { user } = useUser();
+	const { t, cardName } = useI18n();
 
 	const [roomInfo, setRoomInfo] = useState<RoomDetail | null>(
 		(location.state as { roomDetail?: RoomDetail } | null)?.roomDetail ?? null,
@@ -345,6 +342,14 @@ export default function GameRoom() {
 		Record<string, number>
 	>({});
 	const [, setTick] = useState(0);
+	const interactionLabel: Record<string, string> = {
+		target: t("interactionTarget"),
+		card: t("interactionCard"),
+		cards: t("interactionCards"),
+		choice: t("interactionChoice"),
+		discardThenSummon: t("interactionDiscardThenSummon"),
+		stoneOverflow: t("interactionStoneOverflow"),
+	};
 
 	// Refs keep socket callbacks in sync with latest state without re-registering listeners
 	const roomInfoRef = useRef(roomInfo);
@@ -580,7 +585,8 @@ export default function GameRoom() {
 			) {
 				playAudio("/audio/card.mp3");
 			}
-			const cardName = cardId != null ? (C[cardId]?.name ?? `#${cardId}`) : "";
+			const displayCardName =
+				cardId != null ? (cardName(C[cardId]) || `#${cardId}`) : "";
 
 			const stoneNodes = (stones: typeof stonesGained) => {
 				if (!stones) return null;
@@ -614,12 +620,12 @@ export default function GameRoom() {
 			let msg: React.ReactNode;
 			switch (action) {
 				case "start":
-					msg = "Game has started";
+					msg = t("gameStarted");
 					break;
 				case "hunt-pick":
 					msg = (
 						<span>
-							{username} hunted <b>{cardName}</b>
+							{username} {t("hunted")} <b>{displayCardName}</b>
 						</span>
 					);
 					break;
@@ -627,11 +633,11 @@ export default function GameRoom() {
 					const s = stoneNodes(stonesGained);
 					msg = s ? (
 						<span>
-							{username} sold <b>{cardName}</b> for {s}
+							{username} {t("sold")} <b>{displayCardName}</b> {t("for")} {s}
 						</span>
 					) : (
 						<span>
-							{username} sold <b>{cardName}</b>
+							{username} {t("sold")} <b>{displayCardName}</b>
 						</span>
 					);
 					break;
@@ -639,28 +645,28 @@ export default function GameRoom() {
 				case "tame":
 					msg = (
 						<span>
-							{username} tamed <b>{cardName}</b>
+							{username} {t("tamed")} <b>{displayCardName}</b>
 						</span>
 					);
 					break;
 				case "summon":
 					msg = (
 						<span>
-							{username} summoned <b>{cardName}</b>
+							{username} {t("summonedLog")} <b>{displayCardName}</b>
 						</span>
 					);
 					break;
 				case "remove":
 					msg = (
 						<span>
-							{username} removed <b>{cardName}</b>
+							{username} {t("removed")} <b>{displayCardName}</b>
 						</span>
 					);
 					break;
 				case "activate":
 					msg = (
 						<span>
-							{username} activated <b>{cardName}</b>
+							{username} {t("activated")} <b>{displayCardName}</b>
 						</span>
 					);
 					break;
@@ -675,24 +681,24 @@ export default function GameRoom() {
 				// 	);
 				// 	break;
 				case "end-turn":
-					msg = <span>{username} ended turn</span>;
+					msg = <span>{username} {t("endedTurn")}</span>;
 					break;
 				case "interaction":
 					msg = interactionType ? (
 						<span>
-							{username} must{" "}
+							{username} {t("must")}{" "}
 							{interactionLabel[interactionType] ?? interactionType}
-							{cardName ? (
+							{displayCardName ? (
 								<>
 									{" "}
-									for <b>{cardName}</b>
+									{t("for")} <b>{displayCardName}</b>
 								</>
 							) : (
 								""
 							)}
 						</span>
 					) : (
-						<span>{username} is responding</span>
+						<span>{username} {t("isResponding")}</span>
 					);
 					break;
 			}
@@ -704,11 +710,11 @@ export default function GameRoom() {
 			const player = gameStateRef.current.players.find(
 				(p) => p.id === payload.forUserId,
 			);
-			const username = player?.username ?? "A player";
+			const username = player?.username ?? t("aPlayer");
 			const label = interactionLabel[payload.type] ?? payload.type;
 			toast(
 				<span>
-					{username} must {label}.
+					{username} {t("must")} {label}.
 				</span>,
 				{ toasterId: "game-toaster" },
 			);
@@ -923,7 +929,7 @@ export default function GameRoom() {
 						name: roomInfo?.name ?? "",
 						maxPlayers: roomInfo?.maxPlayers ?? 4,
 						pace: roomInfo?.pace ?? "chill",
-						password: roomInfo?.password ?? "",
+						password: "",
 					}}
 					currentPlayerCount={roomInfo?.currentPlayers ?? 0}
 					onSaveSettings={handleUpdateRoom}
@@ -1070,20 +1076,20 @@ export default function GameRoom() {
 				<div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center">
 					<div className="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col gap-4 w-72 shadow-xl">
 						<p className="text-white text-sm font-medium text-center">
-							Are you sure you want to leave?
+							{t("leaveConfirm")}
 						</p>
 						<div className="flex gap-3">
 							<button
 								onClick={confirmLeave}
 								className="flex-1 bg-red-600 hover:bg-red-500 text-white text-sm font-medium py-2 rounded-lg transition-colors cursor-pointer"
 							>
-								Leave
+								{t("leave")}
 							</button>
 							<button
 								onClick={() => setShowLeaveConfirm(false)}
 								className="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium py-2 rounded-lg transition-colors cursor-pointer"
 							>
-								Cancel
+								{t("cancel")}
 							</button>
 						</div>
 					</div>

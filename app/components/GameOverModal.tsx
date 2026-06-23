@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import type { Player } from "../types/game";
 import { CardImage } from "./CardStack";
 import { PlayerAvatar } from "./PlayerArea";
+import { useI18n } from "../i18n";
 
 const RANK_MEDAL = ["", "🥇", "🥈", "🥉"];
 
@@ -35,6 +36,7 @@ interface GameOverModalProps {
 }
 
 export function GameOverModal({ players, onClose }: GameOverModalProps) {
+	const { t } = useI18n();
 	const ranked = rankPlayers(players);
 
 	return createPortal(
@@ -49,7 +51,7 @@ export function GameOverModal({ players, onClose }: GameOverModalProps) {
 			>
 				{/* Header */}
 				<div className="px-6 py-4 border-b border-slate-700/60 flex items-center justify-between">
-					<h2 className="text-white font-bold text-lg">Game Over</h2>
+					<h2 className="text-white font-bold text-lg">{t("gameOver")}</h2>
 					<button
 						onClick={onClose}
 						className="text-slate-400 hover:text-white transition-colors cursor-pointer"
@@ -92,17 +94,17 @@ export function GameOverModal({ players, onClose }: GameOverModalProps) {
 										<span className="text-yellow-300 font-bold text-lg">
 											{p.score}
 										</span>
-										<span className="text-slate-400 text-xs ml-1">pts</span>
+										<span className="text-slate-400 text-xs ml-1">{t("pts")}</span>
 									</div>
 								</div>
 
 								{/* Summoned cards */}
 								<div>
 									<span className="text-slate-500 text-[10px] uppercase tracking-wider block mb-2">
-										Summoned ({p.summonedCards.length})
+										{t("summoned")} ({p.summonedCards.length})
 									</span>
 									{p.summonedCards.length === 0 ? (
-										<span className="text-slate-600 text-xs">None</span>
+										<span className="text-slate-600 text-xs">{t("none")}</span>
 									) : (
 										<div className="flex flex-wrap gap-1.5">
 											{p.summonedCards.map((card) => (
@@ -127,7 +129,7 @@ export function GameOverModal({ players, onClose }: GameOverModalProps) {
 						onClick={onClose}
 						className="px-5 py-2 bg-slate-700 hover:bg-slate-600 border border-slate-600/70 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer"
 					>
-						Close
+						{t("close")}
 					</button>
 				</div>
 			</div>

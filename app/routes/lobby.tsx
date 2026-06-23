@@ -19,6 +19,7 @@ import {
 	RoomSettingsModal,
 	type RoomSettingsFormData,
 } from "~/components/RoomSettingsModal";
+import { useI18n } from "../i18n";
 
 export function meta({}: Route.MetaArgs) {
 	return [
@@ -44,6 +45,7 @@ interface Room {
 export default function Lobby() {
 	const navigate = useNavigate();
 	const { user } = useUser();
+	const { lang, t } = useI18n();
 	const [rooms, setRooms] = useState<Room[]>([]);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [showCreateModal, setShowCreateModal] = useState(false);
@@ -152,10 +154,12 @@ export default function Lobby() {
 								{/* Panel Header */}
 								<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
 									<div>
-										<h2 className="text-xl font-bold text-white">Game Lobby</h2>
+										<h2 className="text-xl font-bold text-white">{t("gameLobby")}</h2>
 										<p className="text-slate-400 text-sm mt-0.5">
-											{filteredRooms.length} room
-											{filteredRooms.length !== 1 ? "s" : ""} available
+											{t("roomsAvailable", {
+												count: filteredRooms.length,
+												plural: filteredRooms.length !== 1 ? "s" : "",
+											})}
 										</p>
 									</div>
 									<div className="flex items-center gap-3 w-full sm:w-auto">
@@ -164,7 +168,7 @@ export default function Lobby() {
 											<i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" />
 											<input
 												type="text"
-												placeholder="Search rooms..."
+												placeholder={t("searchRooms")}
 												value={searchQuery}
 												onChange={(e) => setSearchQuery(e.target.value)}
 												className="w-full sm:w-52 pl-9 pr-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm"
@@ -176,7 +180,7 @@ export default function Lobby() {
 											className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 cursor-pointer text-sm whitespace-nowrap"
 										>
 											<i className="fa-solid fa-plus" />
-											Create Room
+											{t("createRoom")}
 										</button>
 									</div>
 								</div>
@@ -187,22 +191,22 @@ export default function Lobby() {
 										<thead>
 											<tr className="border-b border-slate-600">
 												<th className="text-left text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													Room Name
+													{t("roomName")}
 												</th>
 												<th className="text-left text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													Host
+													{t("host")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													Players
+													{t("players")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													Pace
+													{t("pace")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													Status
+													{t("status")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													Access
+													{t("access")}
 												</th>
 												<th className="pb-3" />
 											</tr>
@@ -215,7 +219,7 @@ export default function Lobby() {
 														className="text-center text-slate-400 py-10 text-sm"
 													>
 														<i className="fa-solid fa-dungeon text-slate-600 text-3xl mb-3 block" />
-														No rooms found
+														{t("noRooms")}
 													</td>
 												</tr>
 											) : (
@@ -265,8 +269,7 @@ export default function Lobby() {
 																					: "fa-solid fa-bolt"
 																		} text-[10px]`}
 																	/>
-																	{room.pace.charAt(0).toUpperCase() +
-																		room.pace.slice(1)}
+																	{t(room.pace)}
 																</span>
 															</td>
 
@@ -275,12 +278,12 @@ export default function Lobby() {
 																{room.status === "waiting" ? (
 																	<span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-900/40 px-2.5 py-1 rounded-full border border-emerald-700/40">
 																		<span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
-																		Waiting
+																		{t("waiting")}
 																	</span>
 																) : (
 																	<span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 bg-amber-900/40 px-2.5 py-1 rounded-full border border-amber-700/40">
 																		<span className="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse" />
-																		In Progress
+																		{t("inProgress")}
 																	</span>
 																)}
 															</td>
@@ -290,12 +293,12 @@ export default function Lobby() {
 																{room.isPrivate ? (
 																	<i
 																		className="fa-solid fa-lock text-amber-400 text-sm"
-																		title="Password protected"
+																		title={t("passwordProtected")}
 																	/>
 																) : (
 																	<i
 																		className="fa-solid fa-lock-open text-slate-500 text-sm"
-																		title="Open"
+																		title={t("open")}
 																	/>
 																)}
 															</td>
@@ -307,7 +310,7 @@ export default function Lobby() {
 																	disabled={!isJoinable}
 																	className="text-sm font-semibold py-1.5 px-4 rounded-lg transition-colors duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-blue-600/80 hover:enabled:bg-blue-600 text-white"
 																>
-																	Join
+																	{t("join")}
 																</button>
 															</td>
 														</tr>
@@ -322,11 +325,11 @@ export default function Lobby() {
 								<div className="flex items-center gap-5 mt-5 pt-4 border-t border-slate-700/50">
 									<span className="flex items-center gap-1.5 text-xs text-slate-400">
 										<i className="fa-solid fa-lock text-amber-400" />
-										Private
+										{t("private")}
 									</span>
 									<span className="flex items-center gap-1.5 text-xs text-slate-400">
 										<i className="fa-solid fa-lock-open text-slate-500" />
-										Public
+										{t("public")}
 									</span>
 								</div>
 							</div>
@@ -338,7 +341,9 @@ export default function Lobby() {
 			{/* Create Room Modal */}
 			{showCreateModal && (
 				<RoomSettingsModal
-					defaultRoomName={`${user.username}'s Room`}
+					defaultRoomName={
+						lang === "ko" ? `${user.username}의 방` : `${user.username}'s Room`
+					}
 					onClose={() => setShowCreateModal(false)}
 					onSave={handleCreate}
 				/>

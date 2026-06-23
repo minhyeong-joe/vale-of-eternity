@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import type { Card, StoneCount } from "../types/game";
 import { CardImage } from "./CardStack";
 import { StoneIcon } from "./StoneRow";
+import { useI18n } from "../i18n";
 
 function totalValue(s: StoneCount, ev: Record<keyof StoneCount, number>) {
 	return s.red * ev.red + s.blue * ev.blue + s.purple * ev.purple;
@@ -84,11 +85,12 @@ export function PaymentModal({
 	playerStones,
 	stoneValueBonus = { red: 0, blue: 0, purple: 0 },
 	stoneOverrides = [],
-	title = "Pay stones",
-	confirmLabel = "Confirm",
+	title,
+	confirmLabel,
 	onConfirm,
 	onCancel,
 }: PaymentModalProps) {
+	const { t, cardName } = useI18n();
 	const [paid, setPaid] = useState<StoneCount>({ red: 0, blue: 0, purple: 0 });
 
 	// Build override map: stone type → which type it counts as
@@ -129,23 +131,23 @@ export function PaymentModal({
 				style={{ minWidth: 260 }}
 				onClick={(e) => e.stopPropagation()}
 			>
-				<h3 className="text-white font-bold text-sm">{title}</h3>
+				<h3 className="text-white font-bold text-sm">{title ?? t("payStones")}</h3>
 
 				<div className="rounded-lg overflow-hidden shadow-lg ring-1 ring-slate-600/60">
 					<CardImage card={card} width={80} height={118} />
 				</div>
 
 				<div className="text-center">
-					<p className="text-slate-300 text-xs font-medium">{card.name}</p>
+					<p className="text-slate-300 text-xs font-medium">{cardName(card)}</p>
 					{FREE ? (
 						<p className="text-green-400 text-[10px] font-semibold mt-0.5">
-							Free — no cost
+							{t("freeNoCost")}
 						</p>
 					) : (
 						<p className="text-slate-500 text-[10px]">
-							Required value:{" "}
+							{t("requiredValue")}:{" "}
 							<span className="text-amber-400 font-bold">{requiredValue}</span>{" "}
-							— Paid:{" "}
+							- {t("paid")}:{" "}
 							<span
 								className={
 									canConfirm
@@ -182,7 +184,7 @@ export function PaymentModal({
 						onClick={onCancel}
 						className="flex-1 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
 					>
-						Cancel
+						{t("cancel")}
 					</button>
 					<button
 						disabled={!FREE && !canConfirm}
@@ -191,7 +193,7 @@ export function PaymentModal({
 						}
 						className="flex-1 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed border border-amber-500/70 text-white text-xs font-semibold transition-colors cursor-pointer"
 					>
-						{confirmLabel}
+						{confirmLabel ?? t("confirm")}
 					</button>
 				</div>
 			</div>

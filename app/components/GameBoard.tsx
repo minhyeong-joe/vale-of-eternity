@@ -9,6 +9,7 @@ import type {
 	Phase,
 } from "../types/game";
 import { CardImage, CardBack } from "./CardStack";
+import { useI18n } from "../i18n";
 
 // ─── Card dimensions in the hunting-ground zone ────────────────────────────
 
@@ -54,6 +55,14 @@ const SELL_REWARD: Record<Family, string> = {
 	water: "1 blue",
 	wind: "1 red + 1 blue",
 	dragon: "1 purple",
+};
+
+const SELL_REWARD_KO: Record<Family, string> = {
+	fire: "빨강 3개",
+	earth: "빨강 4개",
+	water: "파랑 1개",
+	wind: "빨강 1개 + 파랑 1개",
+	dragon: "보라 1개",
 };
 
 function FamilyZoneHeader({ family }: { family: Family }) {
@@ -126,6 +135,7 @@ function ZoneCard({
 	isMyTurn,
 	animKey,
 }: ZoneCardProps) {
+	const { t } = useI18n();
 	const isClaimed = claimedBy !== undefined;
 	// Show action buttons only if it's action phase, card is marked by current user, and current user is the active action player
 	const showActionButtons = isAction && isMine && isMyTurn;
@@ -160,7 +170,7 @@ function ZoneCard({
 					onClick={() => onClaim(card)}
 					className="w-full text-xs font-bold py-1.5 rounded-md bg-amber-600/90 hover:bg-amber-500 text-white transition-colors cursor-pointer mt-1"
 				>
-					Claim
+					{t("claim")}
 				</button>
 			)}
 
@@ -174,7 +184,7 @@ function ZoneCard({
 						}}
 						className="w-full text-xs font-bold py-1.5 rounded-md bg-amber-600/90 hover:bg-amber-500 text-white transition-colors cursor-pointer"
 					>
-						Sell
+						{t("sell")}
 					</button>
 					<button
 						onClick={(e) => {
@@ -183,7 +193,7 @@ function ZoneCard({
 						}}
 						className="w-full text-xs font-bold py-1.5 rounded-md bg-sky-600/90 hover:bg-sky-500 text-white transition-colors cursor-pointer"
 					>
-						Tame
+						{t("tame")}
 					</button>
 				</div>
 			)}
@@ -229,6 +239,7 @@ export function GameBoard({
 	onTame,
 }: GameBoardProps) {
 	/** Build a lookup: cardId → PlayerColor using boardMarkers + players array */
+	const { lang, t } = useI18n();
 	const markerColors = new Map<number, PlayerColor>();
 	for (const [cidStr, uid] of Object.entries(boardMarkers)) {
 		const p = players.find((pl) => pl.id === uid);
@@ -252,7 +263,7 @@ export function GameBoard({
 					{/* Draw pile */}
 					<div className="flex flex-col items-center justify-center gap-1.5 flex-shrink-0">
 						<span className="text-slate-500 text-[10px] uppercase tracking-widest">
-							Draw
+							{t("draw")}
 						</span>
 						<div className="relative" data-anim="draw-pile">
 							<CardBack width={72} height={118} />
@@ -291,7 +302,7 @@ export function GameBoard({
 										className="flex items-center justify-center rounded border border-dashed border-slate-600/60"
 										style={{ width: ZONE_CARD_W, height: ZONE_CARD_H }}
 									>
-										<span className="text-slate-500 text-[10px]">empty</span>
+										<span className="text-slate-500 text-[10px]">{t("empty")}</span>
 									</div>
 								) : (
 									<div className="flex gap-1.5">
@@ -317,7 +328,12 @@ export function GameBoard({
 
 								{/* Sell reward */}
 								<span className="text-slate-400 text-[9px] whitespace-nowrap">
-									sell → {SELL_REWARD[zone.family]}
+									{t("sellReward", {
+										reward:
+											lang === "ko"
+												? SELL_REWARD_KO[zone.family]
+												: SELL_REWARD[zone.family],
+									})}
 								</span>
 							</div>
 						))}
@@ -329,7 +345,7 @@ export function GameBoard({
 					{/* Discard pile */}
 					<div className="flex flex-col items-center justify-center gap-1.5 flex-shrink-0">
 						<span className="text-slate-500 text-[10px] uppercase tracking-widest">
-							Discard
+							{t("discard")}
 						</span>
 						<div className="relative" data-anim="discard-pile">
 							<CardBack width={72} height={118} />

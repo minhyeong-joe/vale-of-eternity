@@ -16,6 +16,7 @@ export interface CardEffect {
 export interface Card {
     id: number;
     name: string;
+    nameKo?: string;
     family: Family;
     cost: number;
     effects: CardEffect[];

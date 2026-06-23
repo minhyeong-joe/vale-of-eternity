@@ -9,6 +9,7 @@ import { signUp } from "../apis/userAPI";
 import { SignUp } from "../components/signUp";
 import { useUser } from "../contexts/UserContext";
 import { useEffect } from "react";
+import { useI18n } from "../i18n";
 
 const signInSchema = z.object({
 	username: z.string().min(1, "Username is required"),
@@ -29,6 +30,7 @@ export function meta({}: Route.MetaArgs) {
 export default function AuthPage() {
 	const [isSignUp, setIsSignUp] = useState(false);
 	const [authError, setAuthError] = useState<string | null>(null);
+	const { t } = useI18n();
 	const navigate = useNavigate();
 	const { login, loginWithGoogle } = useUser();
 
@@ -109,7 +111,7 @@ export default function AuthPage() {
 							Vale of Eternity
 						</h1>
 						<p className="text-slate-300">
-							{isSignUp ? "Create your account" : "Sign in to your account"}
+							{isSignUp ? t("createAccount") : t("signInAccount")}
 						</p>
 					</div>
 
@@ -126,12 +128,12 @@ export default function AuthPage() {
 						>
 							<div>
 								<label className="block text-sm font-medium text-slate-300 mb-2">
-									Username
+									{t("username")}
 								</label>
 								<input
 									{...signInForm.register("username")}
 									type="text"
-									placeholder="Enter your username"
+									placeholder={t("enterUsername")}
 									className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
 								/>
 								{signInForm.formState.errors.username && (
@@ -143,12 +145,12 @@ export default function AuthPage() {
 
 							<div>
 								<label className="block text-sm font-medium text-slate-300 mb-2">
-									Password
+									{t("password")}
 								</label>
 								<input
 									{...signInForm.register("password")}
 									type="password"
-									placeholder="Enter your password"
+									placeholder={t("enterPassword")}
 									className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
 								/>
 								{signInForm.formState.errors.password && (
@@ -162,7 +164,7 @@ export default function AuthPage() {
 								type="submit"
 								className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 cursor-pointer"
 							>
-								Sign In
+								{t("signIn")}
 							</button>
 
 							{authError && (
@@ -173,13 +175,13 @@ export default function AuthPage() {
 
 							<div className="text-center mt-4">
 								<p className="text-slate-300">
-									Don't have an account?{" "}
+									{t("noAccount")}{" "}
 									<button
 										type="button"
 										onClick={() => setIsSignUp(true)}
 										className="text-blue-400 hover:text-blue-300 font-semibold cursor-pointer"
 									>
-										Sign Up
+										{t("signUp")}
 									</button>
 								</p>
 							</div>
@@ -191,7 +193,7 @@ export default function AuthPage() {
 						<>
 							<div className="flex items-center my-6">
 								<div className="flex-1 border-t border-slate-600"></div>
-								<span className="px-3 text-slate-300 text-sm">or</span>
+								<span className="px-3 text-slate-300 text-sm">{t("or")}</span>
 								<div className="flex-1 border-t border-slate-600"></div>
 							</div>
 
@@ -200,7 +202,7 @@ export default function AuthPage() {
 								className="w-full flex items-center justify-center gap-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 border border-slate-600 cursor-pointer"
 							>
 								<i className="fa-brands fa-google"></i>
-								{isSignUp ? "Sign up with Google" : "Sign in with Google"}
+								{isSignUp ? t("signUpGoogle") : t("signInGoogle")}
 							</button>
 						</>
 					)}

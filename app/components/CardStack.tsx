@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { Card, Family } from "../types/game";
-import { useLang } from "../contexts/LanguageContext";
+import { useI18n } from "../i18n";
 
 // ─── Family accent colors (used for tooltip border) ────────────────────────
 
@@ -36,9 +36,10 @@ interface TooltipPanelProps {
 }
 
 function TooltipPanel({ card, left, top }: TooltipPanelProps) {
-	const { lang } = useLang();
+	const { lang, t, cardName } = useI18n();
 	const accent = ACCENT[card.family];
 	const familySprite = `description-${card.family}`;
+	const displayName = cardName(card);
 
 	return (
 		<div
@@ -54,7 +55,7 @@ function TooltipPanel({ card, left, top }: TooltipPanelProps) {
 					<DescSprite name={familySprite} />
 					<div className="ml-auto flex items-center gap-2">
 						<span className="text-slate-400 text-[13px]">
-							Cost <span className="text-white font-bold">{card.cost}</span>
+							{t("cost")} <span className="text-white font-bold">{card.cost}</span>
 						</span>
 					</div>
 				</div>
@@ -64,7 +65,7 @@ function TooltipPanel({ card, left, top }: TooltipPanelProps) {
 					className="text-[14px] font-semibold mb-2.5 truncate"
 					style={{ color: accent }}
 				>
-					{card.name}
+					{displayName}
 				</div>
 
 				<div className="border-t border-slate-700/80 mb-2.5" />
@@ -128,6 +129,7 @@ interface CardImageProps {
 
 export function CardImage({ card, width, height, onClick }: CardImageProps) {
 	const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+	const { cardName } = useI18n();
 
 	const handleMove = useCallback((e: React.MouseEvent) => {
 		setPos(tooltipCoords(e.clientX, e.clientY));
@@ -145,7 +147,7 @@ export function CardImage({ card, width, height, onClick }: CardImageProps) {
 		>
 			<img
 				src={card.imagePath}
-				alt={card.name}
+				alt={cardName(card)}
 				className="rounded select-none pointer-events-none w-full h-full"
 				style={{ objectFit: "cover", objectPosition: "center top" }}
 				draggable={false}
@@ -228,6 +230,7 @@ export function CardStack({
 	className = "",
 }: CardStackProps) {
 	const [expanded, setExpanded] = useState(false);
+	const { t } = useI18n();
 
 	// Outer probe div measures the available container width in stretch mode.
 	// The actual stack is sized to min(naturalWidth, probeWidth) inside it.
@@ -403,7 +406,7 @@ export function CardStack({
 						{!faceDown && (
 							<p className="text-slate-600 text-[10px] mt-3">
 								<i className="fa-solid fa-circle-info mr-1" />
-								Hover any card to see its effect description
+								{t("hoverCardHelp")}
 							</p>
 						)}
 					</div>

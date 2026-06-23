@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useI18n } from "../i18n";
 
 // ─── Schema + types ────────────────────────────────────────────────────────
 
@@ -16,7 +17,7 @@ export type RoomSettingsFormData = z.infer<typeof roomSettingsSchema>;
 
 // ─── Shared option lists ───────────────────────────────────────────────────
 
-type GamePace = "chill" | "slow" | "fast";
+export type GamePace = "chill" | "slow" | "fast";
 
 const PACE_OPTIONS: {
 	value: GamePace;
@@ -67,6 +68,7 @@ export function RoomSettingsModal({
 	onClose,
 	onSave,
 }: RoomSettingsModalProps) {
+	const { t } = useI18n();
 	const {
 		register,
 		handleSubmit,
@@ -116,17 +118,17 @@ export function RoomSettingsModal({
 						{currentSettings ? (
 							<>
 								<i className="fa-solid fa-gear text-slate-400 text-base" />
-								Room Settings
+								{t("roomSettings")}
 							</>
 						) : (
-							"Create Room"
+							t("createRoom")
 						)}
 					</h2>
 					<button
 						type="button"
 						onClick={onClose}
 						className="text-slate-400 hover:text-white transition-colors duration-150 cursor-pointer"
-						aria-label="Close"
+						aria-label={t("close")}
 					>
 						<i className="fa-solid fa-xmark text-lg" />
 					</button>
@@ -137,7 +139,7 @@ export function RoomSettingsModal({
 					{/* Room Name */}
 					<div>
 						<label className="block text-sm font-medium text-slate-300 mb-2">
-							Room Name
+							{t("roomName")}
 						</label>
 						<input
 							{...register("name")}
@@ -152,9 +154,9 @@ export function RoomSettingsModal({
 					{/* Password */}
 					<div>
 						<label className="block text-sm font-medium text-slate-300 mb-2">
-							Password
+							{t("password")}
 							<span className="ml-2 text-xs text-slate-500 font-normal">
-								(leave blank for public room)
+								{t("publicRoomHint")}
 							</span>
 						</label>
 						<div className="relative">
@@ -162,7 +164,7 @@ export function RoomSettingsModal({
 							<input
 								{...register("password")}
 								type="password"
-								placeholder="Optional password"
+								placeholder={t("optionalPassword")}
 								className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm"
 							/>
 						</div>
@@ -171,7 +173,7 @@ export function RoomSettingsModal({
 					{/* Max Players */}
 					<div>
 						<label className="block text-sm font-medium text-slate-300 mb-2">
-							Max Players
+							{t("maxPlayers")}
 							{minPlayers && minPlayers > 2 && (
 								<span className="ml-2 text-xs text-slate-500 font-normal">
 									(min {minPlayers} — room is occupied)
@@ -212,7 +214,7 @@ export function RoomSettingsModal({
 					{/* Game Pace */}
 					<div>
 						<label className="block text-sm font-medium text-slate-300 mb-2">
-							Game Pace
+							{t("gamePace")}
 						</label>
 						<Controller
 							name="pace"
@@ -233,12 +235,12 @@ export function RoomSettingsModal({
 										>
 											<i className={`${option.icon} text-sm`} />
 											<span className="text-xs font-semibold">
-												{option.label}
+												{t(option.value)}
 											</span>
 											<span
 												className={`text-xs ${field.value === option.value ? "text-blue-200" : "text-slate-500"}`}
 											>
-												{option.description}
+												{t(`${option.value}Desc` as "chillDesc" | "slowDesc" | "fastDesc")}
 											</span>
 										</button>
 									))}
@@ -254,13 +256,13 @@ export function RoomSettingsModal({
 							onClick={onClose}
 							className="flex-1 py-2 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-semibold rounded-lg transition-colors duration-150 cursor-pointer text-sm"
 						>
-							Cancel
+							{t("cancel")}
 						</button>
 						<button
 							type="submit"
 							className="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-150 cursor-pointer text-sm"
 						>
-							{currentSettings ? "Save" : "Create"}
+							{currentSettings ? t("save") : t("create")}
 						</button>
 					</div>
 				</form>
