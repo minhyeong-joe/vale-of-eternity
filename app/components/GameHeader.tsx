@@ -57,7 +57,7 @@ interface GameHeaderProps {
 	currentPlayerCount?: number;
 	onSaveSettings?: (data: RoomSettingsFormData) => void;
 	onReady?: () => void;
-	roomPlayers?: Array<{ userId: string; username: string; isReady: boolean }>;
+	roomPlayers?: Array<{ userId: string; username: string; isReady: boolean; isConnected: boolean }>;
 }
 
 // ─── Component ─────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@ export function GameHeader({
 		? `${t(pace)} (${t(`${pace}Desc` as "chillDesc" | "slowDesc" | "fastDesc")})`
 		: "";
 
-	const isAllReady = roomPlayers ? roomPlayers.every((p) => p.isReady) : false;
+	const isAllReady = roomPlayers ? roomPlayers.every((p) => p.isReady && p.isConnected) : false;
 	const amIReady = roomPlayers
 		? roomPlayers.find((p) => p.userId === myPlayerId)?.isReady
 		: false;

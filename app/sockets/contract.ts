@@ -34,8 +34,10 @@ export const RoomEvents = {
     ERROR:   'room:error',
     /** server -> client | payload: RoomPlayerReconnectingPayload | Player lost connection; 60s grace period started */
     PLAYER_RECONNECTING: 'room:player-reconnecting',
-    /** server -> client (reconnecting socket only) | payload: RoomRestoredPayload | Grace-period reconnect succeeded */
-    RESTORED: 'room:restored',
+    /** client -> server | payload: { roomId } | Continue in this room from this connection */
+    RESUME: 'room:resume',
+    MEMBERSHIP: 'room:membership',
+    REPLACED: 'room:replaced',
     /** client -> server | payload: none |Emit to toggle player's ready state in the game room. */
     READY:    'room:ready',
 } as const;
@@ -101,15 +103,14 @@ export interface RoomUpdatedPayload {
 export interface RoomErrorPayload {
     code: string;
     message: string;
+    roomId?: string;
 }
+
+export type RoomCommandResult<T> = ({ ok: true } & T) | ({ ok: false } & RoomErrorPayload);
 
 export interface RoomPlayerReconnectingPayload {
     userId: string;
     username: string;
-}
-
-export interface RoomRestoredPayload {
-    roomDetail: RoomDetail;
 }
 
 // ********** Game Events **********
