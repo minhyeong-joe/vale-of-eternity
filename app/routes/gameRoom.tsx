@@ -527,7 +527,7 @@ function GameRoom({ roomId }: { roomId: string }) {
 		const onReplaced = (payload: { roomId: string }) => {
 			if (payload.roomId !== roomId) return;
 			toast.warning(t("roomConnectionReplaced"), { toasterId: "main-toaster" });
-			navigate("/lobby", { replace: true });
+			navigate("/lobby", { replace: true, state: { skipAutoResume: true } });
 		};
 		socket.on(RoomEvents.REPLACED, onReplaced);
 
@@ -573,7 +573,8 @@ function GameRoom({ roomId }: { roomId: string }) {
 			if (payload.roomId && payload.roomId !== roomId) return;
 			const { reason } = payload;
 			if (reason === "session_expired") {
-				navigate("/lobby", { replace: true });
+				// Another tab may own the room now; do not reclaim it automatically.
+				navigate("/lobby", { replace: true, state: { skipAutoResume: true } });
 				return;
 			}
 			setGameStatus("waiting");

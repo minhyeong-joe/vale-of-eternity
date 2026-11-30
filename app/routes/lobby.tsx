@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import type { Route } from "./+types/lobby";
 import { useUser } from "../contexts/UserContext";
@@ -31,6 +31,7 @@ export function meta({}: Route.MetaArgs) {
 
 export default function Lobby() {
 	const navigate = useNavigate();
+	const location = useLocation();
 	const { user } = useUser();
 	const { lang, t } = useI18n();
 	const [rooms, setRooms] = useState<RoomInfo[]>([]);
@@ -40,6 +41,8 @@ export default function Lobby() {
 
 	const [membership, setMembership] = useState<Pick<RoomInfo, "id"> | null>(null);
 	const pendingCommand = useRef(false);
+	const autoResumeAttempted = useRef(false);
+	const skipAutoResume = location.state?.skipAutoResume === true;
 
 	useEffect(() => {
 		if (!user) return;
@@ -75,8 +78,6 @@ export default function Lobby() {
 		};
 	}, [user]);
 
-	if (!user) return null;
-
 	const filteredRooms = rooms.filter(
 		(room) =>
 			room.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -98,9 +99,10 @@ export default function Lobby() {
 		emitJoin(room.id, undefined);
 	};
 
-	const sendRoomCommand = async (
+	const sendRoomCommand = useCallback(async (
 		event: typeof RoomEvents.CREATE | typeof RoomEvents.JOIN | typeof RoomEvents.RESUME,
 		payload: RoomCreatePayload | RoomJoinPayload,
+		automatic = false,
 	) => {
 		if (pendingCommand.current) return;
 		pendingCommand.current = true;
@@ -108,7 +110,10 @@ export default function Lobby() {
 			const result: RoomCommandResult<RoomJoinedPayload> = await socket
 				.timeout(5000).emitWithAck(event, payload);
 			if (result.ok) {
-				navigate(`/game-room/${result.roomDetail.id}`, { state: { roomDetail: result.roomDetail } });
+				navigate(`/game-room/${result.roomDetail.id}`, {
+					replace: automatic,
+					state: { roomDetail: result.roomDetail },
+				});
 				return;
 			}
 			if (result.code === "ALREADY_IN_ROOM" && result.roomId) {
@@ -123,7 +128,17 @@ export default function Lobby() {
 		} finally {
 			pendingCommand.current = false;
 		}
-	};
+	}, [navigate, t]);
+
+	useEffect(() => {
+		if (!user || !membership || skipAutoResume || autoResumeAttempted.current) return;
+		// Attempt once per lobby visit. A failed request keeps the manual retry
+		// available instead of repeatedly taking the room from another tab.
+		autoResumeAttempted.current = true;
+		void sendRoomCommand(RoomEvents.RESUME, { roomId: membership.id }, true);
+	}, [user, membership, skipAutoResume, sendRoomCommand]);
+
+	if (!user) return null;
 
 	const emitJoin = (roomId: string, password?: string) =>
 		sendRoomCommand(RoomEvents.JOIN, { roomId, password });
