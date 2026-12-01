@@ -193,8 +193,8 @@ export function CardBack({
 // ─── Larger card for expand modal ─────────────────────────────────────────
 
 function ModalCard({ card, faceDown }: { card: Card; faceDown: boolean }) {
-	const W = 120,
-		H = 180;
+	const W = 150,
+		H = 225;
 	if (faceDown) return <CardBack width={W} height={H} />;
 	return <CardImage card={card} width={W} height={H} />;
 }
@@ -374,17 +374,17 @@ export function CardStack({
 			)}
 
 			{/* ── Expand modal ── */}
-			{expanded && (
+			{expanded && createPortal(
 				<div
-					className="fixed inset-0 z-40 flex items-center justify-center p-4"
+					className="fixed inset-0 z-50 flex items-center justify-center p-4"
 					onClick={() => setExpanded(false)}
 				>
 					<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 					<div
-						className="relative bg-slate-800/95 border border-slate-600/80 rounded-lg shadow-2xl p-5 w-full max-w-2xl"
+						className="relative flex max-h-[90dvh] w-full max-w-screen-2xl flex-col rounded-xl border border-slate-600/80 bg-slate-800/95 p-5 shadow-2xl"
 						onClick={(e) => e.stopPropagation()}
 					>
-						<div className="flex items-center justify-between mb-4">
+						<div className="mb-4 flex shrink-0 items-center justify-between">
 							<h3 className="text-white font-bold text-sm">
 								{label}
 								<span className="text-slate-400 font-normal ml-1.5 text-xs">
@@ -392,6 +392,7 @@ export function CardStack({
 								</span>
 							</h3>
 							<button
+								aria-label={t("close")}
 								onClick={() => setExpanded(false)}
 								className="text-slate-400 hover:text-white transition-colors cursor-pointer"
 							>
@@ -399,7 +400,7 @@ export function CardStack({
 							</button>
 						</div>
 
-						<div className="flex gap-3 overflow-x-auto pb-2">
+						<div className="flex min-h-0 flex-wrap justify-center gap-4 overflow-y-auto py-2">
 							{cards.map((card, i) => (
 								<ModalCard key={card.id ?? i} card={card} faceDown={faceDown} />
 							))}
@@ -412,7 +413,8 @@ export function CardStack({
 							</p>
 						)}
 					</div>
-				</div>
+				</div>,
+				document.body,
 			)}
 		</>
 	);
