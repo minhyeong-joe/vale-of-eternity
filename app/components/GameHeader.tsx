@@ -4,6 +4,7 @@ import type { Phase, Player, GameStatus } from "../types/game";
 import { RoomSettingsModal } from "./RoomSettingsModal";
 import type { GamePace, RoomSettingsFormData } from "./RoomSettingsModal";
 import { useI18n } from "../i18n";
+import { GameReference } from "./GameReference";
 
 // ─── Phase config ──────────────────────────────────────────────────────────
 
@@ -295,6 +296,7 @@ export function GameHeader({
 					<i className={`fa-solid ${menuOpen ? "fa-xmark" : "fa-bars"} text-lg`} />
 				</button>
 			</header>
+			<GameReference />
 
 			{/* Room settings modal */}
 			{showSettings && roomSettings && onSaveSettings && (

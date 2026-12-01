@@ -13,7 +13,7 @@ const ACCENT: Record<Family, string> = {
 	dragon: "#818cf8",
 };
 
-function DescSprite({ name }: { name: string }) {
+export function DescSprite({ name }: { name: string }) {
 	return (
 		<div
 			className={`sprite ${name}`}
@@ -128,6 +128,7 @@ interface CardImageProps {
 }
 
 export function CardImage({ card, width, height, onClick }: CardImageProps) {
+	const imageRef = useRef<HTMLDivElement>(null);
 	const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 	const { cardName } = useI18n();
 
@@ -139,6 +140,7 @@ export function CardImage({ card, width, height, onClick }: CardImageProps) {
 
 	return (
 		<div
+			ref={imageRef}
 			className="relative flex-shrink-0"
 			style={{ width, height }}
 			onMouseMove={handleMove}
@@ -159,7 +161,7 @@ export function CardImage({ card, width, height, onClick }: CardImageProps) {
 			{pos &&
 				createPortal(
 					<TooltipPanel card={card} left={pos.left} top={pos.top} />,
-					document.body,
+					imageRef.current?.closest("dialog") ?? document.body,
 				)}
 		</div>
 	);
