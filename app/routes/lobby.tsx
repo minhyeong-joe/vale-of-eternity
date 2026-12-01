@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import type { Route } from "./+types/lobby";
 import { useUser } from "../contexts/UserContext";
@@ -10,7 +10,8 @@ import {
 	type RoomCreatePayload,
 	type RoomJoinPayload,
 	type RoomJoinedPayload,
-	type RoomErrorPayload,
+	type RoomCommandResult,
+	type RoomInfo,
 } from "../sockets/contract";
 
 import AppHeader from "~/components/AppHeader";
@@ -28,54 +29,54 @@ export function meta({}: Route.MetaArgs) {
 	];
 }
 
-type RoomStatus = "waiting" | "in-progress";
-
-interface Room {
-	id: string;
-	name: string;
-	hostUserId: string;
-	hostUsername: string;
-	pace: "chill" | "slow" | "fast";
-	isPrivate: boolean;
-	maxPlayers: number;
-	currentPlayers: number;
-	status: RoomStatus;
-}
-
 export default function Lobby() {
 	const navigate = useNavigate();
+	const location = useLocation();
 	const { user } = useUser();
 	const { lang, t } = useI18n();
-	const [rooms, setRooms] = useState<Room[]>([]);
+	const [rooms, setRooms] = useState<RoomInfo[]>([]);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [showCreateModal, setShowCreateModal] = useState(false);
-	const [pendingJoinRoom, setPendingJoinRoom] = useState<Room | null>(null);
+	const [pendingJoinRoom, setPendingJoinRoom] = useState<RoomInfo | null>(null);
+
+	const [membership, setMembership] = useState<Pick<RoomInfo, "id"> | null>(null);
+	const pendingCommand = useRef(false);
+	const autoResumeAttempted = useRef(false);
+	const skipAutoResume = location.state?.skipAutoResume === true;
 
 	useEffect(() => {
 		if (!user) return;
 
-		socket.emit(LobbyEvents.GET_ROOMS);
+		const refreshRooms = () => { socket.emit(LobbyEvents.GET_ROOMS); };
+		const onRooms = (data: RoomInfo[]) => setRooms(data);
+		const onRoomChanged = (room: RoomInfo) => setRooms((prev) =>
+			prev.some((r) => r.id === room.id)
+				? prev.map((r) => (r.id === room.id ? room : r))
+				: [...prev, room],
+		);
+		const onRoomRemoved = (roomId: string) => {
+			setRooms((prev) => prev.filter((r) => r.id !== roomId));
+			setMembership((prev) => prev?.id === roomId ? null : prev);
+		};
+		const onMembership = (room: RoomInfo | null) => setMembership(room);
 
-		socket.on(LobbyEvents.ROOMS, (data: Room[]) => setRooms(data));
-		socket.on(LobbyEvents.ROOM_ADDED, (room: Room) =>
-			setRooms((prev) => [...prev, room]),
-		);
-		socket.on(LobbyEvents.ROOM_UPDATED, (room: Room) =>
-			setRooms((prev) => prev.map((r) => (r.id === room.id ? room : r))),
-		);
-		socket.on(LobbyEvents.ROOM_REMOVED, (roomId: string) =>
-			setRooms((prev) => prev.filter((r) => r.id !== roomId)),
-		);
+		socket.on(LobbyEvents.ROOMS, onRooms);
+		socket.on(LobbyEvents.ROOM_ADDED, onRoomChanged);
+		socket.on(LobbyEvents.ROOM_UPDATED, onRoomChanged);
+		socket.on(LobbyEvents.ROOM_REMOVED, onRoomRemoved);
+		socket.on(RoomEvents.MEMBERSHIP, onMembership);
+		socket.on("connect", refreshRooms);
+		if (socket.connected) refreshRooms();
 
 		return () => {
-			socket.off(LobbyEvents.ROOMS);
-			socket.off(LobbyEvents.ROOM_ADDED);
-			socket.off(LobbyEvents.ROOM_UPDATED);
-			socket.off(LobbyEvents.ROOM_REMOVED);
+			socket.off(LobbyEvents.ROOMS, onRooms);
+			socket.off(LobbyEvents.ROOM_ADDED, onRoomChanged);
+			socket.off(LobbyEvents.ROOM_UPDATED, onRoomChanged);
+			socket.off(LobbyEvents.ROOM_REMOVED, onRoomRemoved);
+			socket.off(RoomEvents.MEMBERSHIP, onMembership);
+			socket.off("connect", refreshRooms);
 		};
 	}, [user]);
-
-	if (!user) return null;
 
 	const filteredRooms = rooms.filter(
 		(room) =>
@@ -83,9 +84,9 @@ export default function Lobby() {
 			room.hostUsername.toLowerCase().includes(searchQuery.toLowerCase()),
 	);
 
-	const handleJoin = (room: Room) => {
+	const handleJoin = (room: RoomInfo) => {
 		if (
-			room.status === "in-progress" ||
+			room.status !== "waiting" ||
 			room.currentPlayers === room.maxPlayers
 		)
 			return;
@@ -98,24 +99,49 @@ export default function Lobby() {
 		emitJoin(room.id, undefined);
 	};
 
-	const emitJoin = (roomId: string, password: string | undefined) => {
-		const onJoined = ({ roomDetail }: RoomJoinedPayload) => {
-			socket.off(RoomEvents.ERROR, onError);
-			navigate(`/game-room/${roomDetail.id}`, { state: { roomDetail } });
-		};
+	const sendRoomCommand = useCallback(async (
+		event: typeof RoomEvents.CREATE | typeof RoomEvents.JOIN | typeof RoomEvents.RESUME,
+		payload: RoomCreatePayload | RoomJoinPayload,
+		automatic = false,
+	) => {
+		if (pendingCommand.current) return;
+		pendingCommand.current = true;
+		try {
+			const result: RoomCommandResult<RoomJoinedPayload> = await socket
+				.timeout(5000).emitWithAck(event, payload);
+			if (result.ok) {
+				navigate(`/game-room/${result.roomDetail.id}`, {
+					replace: automatic,
+					state: { roomDetail: result.roomDetail },
+				});
+				return;
+			}
+			if (result.code === "ALREADY_IN_ROOM" && result.roomId) {
+				setMembership({ id: result.roomId });
+			} else if (event === RoomEvents.RESUME) {
+				setMembership(null);
+			}
+			toast.error(result.message, { toasterId: "main-toaster" });
+		} catch {
+			toast.error(t("roomRequestTimeout"), { toasterId: "main-toaster" });
+			if (socket.connected) socket.emit(LobbyEvents.GET_ROOMS);
+		} finally {
+			pendingCommand.current = false;
+		}
+	}, [navigate, t]);
 
-		const onError = ({ message }: RoomErrorPayload) => {
-			socket.off(RoomEvents.JOINED, onJoined);
-			toast.error(message, { toasterId: "main-toaster" });
-		};
+	useEffect(() => {
+		if (!user || !membership || skipAutoResume || autoResumeAttempted.current) return;
+		// Attempt once per lobby visit. A failed request keeps the manual retry
+		// available instead of repeatedly taking the room from another tab.
+		autoResumeAttempted.current = true;
+		void sendRoomCommand(RoomEvents.RESUME, { roomId: membership.id }, true);
+	}, [user, membership, skipAutoResume, sendRoomCommand]);
 
-		socket.once(RoomEvents.JOINED, onJoined);
-		socket.once(RoomEvents.ERROR, onError);
-		socket.emit(RoomEvents.JOIN, {
-			roomId,
-			password,
-		} satisfies RoomJoinPayload);
-	};
+	if (!user) return null;
+
+	const emitJoin = (roomId: string, password?: string) =>
+		sendRoomCommand(RoomEvents.JOIN, { roomId, password });
 
 	const handleCreateRoom = () => {
 		setShowCreateModal(true);
@@ -130,11 +156,7 @@ export default function Lobby() {
 			password: data.password || undefined,
 		};
 
-		socket.once(RoomEvents.JOINED, ({ roomDetail }: RoomJoinedPayload) => {
-			navigate(`/game-room/${roomDetail.id}`, { state: { roomDetail } });
-		});
-
-		socket.emit(RoomEvents.CREATE, payload);
+		void sendRoomCommand(RoomEvents.CREATE, payload);
 		setShowCreateModal(false);
 	};
 
@@ -184,6 +206,19 @@ export default function Lobby() {
 										</button>
 									</div>
 								</div>
+
+								{membership && (
+									<div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-800 px-3 py-2">
+										<span className="text-sm text-slate-200">{t("existingRoom")}</span>
+										<button
+											type="button"
+											onClick={() => void sendRoomCommand(RoomEvents.RESUME, { roomId: membership.id })}
+											className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+										>
+											{t("returnToRoom")}
+										</button>
+									</div>
+								)}
 
 								{/* Rooms Table */}
 								<div className="overflow-x-auto">
@@ -283,7 +318,7 @@ export default function Lobby() {
 																) : (
 																	<span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 bg-amber-900/40 px-2.5 py-1 rounded-full border border-amber-700/40">
 																		<span className="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse" />
-																		{t("inProgress")}
+																		{t(room.status === "finished" ? "gameOver" : "inProgress")}
 																	</span>
 																)}
 															</td>

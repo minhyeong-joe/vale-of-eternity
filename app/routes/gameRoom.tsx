@@ -9,6 +9,7 @@ import {
 	RoomEvents,
 	GameEvents,
 	type RoomDetail,
+	type RoomCommandResult,
 	type RoomJoinedPayload,
 	type RoomLeftPayload,
 	type RoomUpdatePayload,
@@ -316,15 +317,20 @@ export function meta({}: Route.MetaArgs) {
 	];
 }
 
-export default function GameRoom() {
+export default function GameRoomRoute({ params }: Route.ComponentProps) {
+	return <GameRoom key={params.roomId} roomId={params.roomId} />;
+}
+
+function GameRoom({ roomId }: { roomId: string }) {
 	const location = useLocation();
 	const navigate = useNavigate();
 	const { user } = useUser();
 	const { t, cardName } = useI18n();
 
-	const [roomInfo, setRoomInfo] = useState<RoomDetail | null>(
-		(location.state as { roomDetail?: RoomDetail } | null)?.roomDetail ?? null,
-	);
+	const [roomInfo, setRoomInfo] = useState<RoomDetail | null>(() => {
+		const detail = (location.state as { roomDetail?: RoomDetail } | null)?.roomDetail;
+		return detail?.id === roomId ? detail : null;
+	});
 	const [gameStatus, setGameStatus] = useState<GameStatus>(
 		() => (roomInfo?.status as GameStatus | undefined) ?? "waiting",
 	);
@@ -333,7 +339,8 @@ export default function GameRoom() {
 	);
 
 	const [anims, setAnims] = useState<AnimSpec[]>([]);
-	const [showGameOver, setShowGameOver] = useState(false);
+	const [gameResult, setGameResult] = useState<Player[] | null>(null);
+	const leavePending = useRef(false);
 	const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
 	const [selfReconnectStart, setSelfReconnectStart] = useState<number | null>(
 		null,
@@ -416,13 +423,15 @@ export default function GameRoom() {
 		if (!user) return;
 
 		const onJoined = (payload: RoomJoinedPayload) => {
+			if (payload.roomDetail.id !== roomId) return;
 			const prevPlayers = roomInfoRef.current?.players ?? [];
 			const joined = payload.roomDetail.players.find(
 				(p) => !prevPlayers.some((pp) => pp.userId === p.userId),
 			);
 			setRoomInfo(payload.roomDetail);
 			// Rebuild player list while waiting so new joiners appear immediately
-			if (gameStatusRef.current === "waiting") {
+			if (payload.roomDetail.status === "waiting") {
+				setGameStatus("waiting");
 				setGameState(buildWaitingState(payload.roomDetail));
 			}
 			if (joined && joined.userId !== user.userId) {
@@ -433,23 +442,16 @@ export default function GameRoom() {
 		};
 
 		const onLeft = (payload: RoomLeftPayload) => {
-			if (!payload.roomDetail) return;
+			if (payload.roomId !== roomId || !payload.roomDetail) return;
 			const prevPlayers = roomInfoRef.current?.players ?? [];
 			const left = prevPlayers.find(
 				(p) =>
 					!payload.roomDetail!.players.some((pp) => pp.userId === p.userId),
 			);
 			setRoomInfo(payload.roomDetail);
-			if (gameStatusRef.current === "waiting") {
+			if (payload.roomDetail.status === "waiting") {
+				setGameStatus("waiting");
 				setGameState(buildWaitingState(payload.roomDetail));
-			} else {
-				// Remove the left player from gameState.players if game is in-progress
-				setGameState((prev) => ({
-					...prev,
-					players: prev.players.filter((p) =>
-						payload?.roomDetail?.players.some((rp) => rp.userId === p.id),
-					),
-				}));
 			}
 			if (left)
 				toast.warning(`${left.username} left the room`, {
@@ -458,6 +460,7 @@ export default function GameRoom() {
 		};
 
 		const onUpdated = (payload: RoomUpdatedPayload) => {
+			if (payload.roomDetail.id !== roomId) return;
 			const prev = roomInfoRef.current;
 			const prevPlayers = prev?.players ?? [];
 			const gameStarting = payload.roomDetail.status !== "waiting";
@@ -491,6 +494,10 @@ export default function GameRoom() {
 				});
 			}
 			setRoomInfo(payload.roomDetail);
+			if (payload.roomDetail.status === "waiting") {
+				setGameStatus("waiting");
+				setGameState(buildWaitingState(payload.roomDetail));
+			}
 		};
 
 		const onPlayerReconnecting = ({
@@ -517,32 +524,35 @@ export default function GameRoom() {
 		socket.on(RoomEvents.UPDATED, onUpdated);
 		socket.on(RoomEvents.PLAYER_RECONNECTING, onPlayerReconnecting);
 
+		const onReplaced = (payload: { roomId: string }) => {
+			if (payload.roomId !== roomId) return;
+			toast.warning(t("roomConnectionReplaced"), { toasterId: "main-toaster" });
+			navigate("/lobby", { replace: true, state: { skipAutoResume: true } });
+		};
+		socket.on(RoomEvents.REPLACED, onReplaced);
+
 		// ── Game events ───────────────────────────────────────────────────
 
 		const onGameState = (ss: ServerGameState) => {
-			const positions = capturePositions();
-			const prevState = gameStateRef.current;
+			if (ss.roomId !== roomId) return;
 			const newState = transformServerState(ss, user.userId);
-			const newAnims = computeAnimations(prevState, newState, positions);
+			if (newState.phase === "finished") {
+				if (gameStatusRef.current === "in-progress") playAudio("/audio/game-end.mp3");
+				setGameResult(newState.players);
+				return;
+			}
 
+			const prevState = gameStateRef.current;
+			const newAnims = computeAnimations(prevState, newState, capturePositions());
 			if (gameStatusRef.current === "in-progress") {
-				if (newState.phase === "finished") {
-					playAudio("/audio/game-end.mp3");
-					setShowGameOver(true);
-				} else {
-					const anyScoreUp = newState.players.some((np) => {
-						const pp = prevState.players.find((p) => p.id === np.id);
-						return pp && np.score > pp.score;
-					});
-					if (anyScoreUp) playAudio("/audio/ding.mp3");
-				}
+				const anyScoreUp = newState.players.some((np) => {
+					const pp = prevState.players.find((p) => p.id === np.id);
+					return pp && np.score > pp.score;
+				});
+				if (anyScoreUp) playAudio("/audio/ding.mp3");
 			}
-
-			if (gameStatusRef.current === "finished") {
-				setGameStatus("finished");
-			} else {
-				setGameStatus("in-progress");
-			}
+			setGameResult(null);
+			setGameStatus("in-progress");
 			setGameState(newState);
 			if (newAnims.length > 0) setAnims((prev) => [...prev, ...newAnims]);
 		};
@@ -559,9 +569,12 @@ export default function GameRoom() {
 			toast.error(message, { toasterId: "game-toaster" });
 		};
 
-		const onGameEnded = ({ reason }: { reason: string; username: string }) => {
+		const onGameEnded = (payload: { reason: string; roomId?: string }) => {
+			if (payload.roomId && payload.roomId !== roomId) return;
+			const { reason } = payload;
 			if (reason === "session_expired") {
-				navigate("/lobby", { replace: true });
+				// Another tab may own the room now; do not reclaim it automatically.
+				navigate("/lobby", { replace: true, state: { skipAutoResume: true } });
 				return;
 			}
 			setGameStatus("waiting");
@@ -733,11 +746,11 @@ export default function GameRoom() {
 		// game:state emission.
 		const onConnectRequestState = () => {
 			setSelfReconnectStart(null);
-			socket.emit(GameEvents.REQUEST_STATE);
+			socket.emit(GameEvents.REQUEST_STATE, { roomId });
 		};
 		socket.on("connect", onConnectRequestState);
 		if (socket.connected) {
-			socket.emit(GameEvents.REQUEST_STATE);
+			socket.emit(GameEvents.REQUEST_STATE, { roomId });
 		}
 
 		const onOwnDisconnect = (reason: string) => {
@@ -751,6 +764,7 @@ export default function GameRoom() {
 			socket.off(RoomEvents.LEFT, onLeft);
 			socket.off(RoomEvents.UPDATED, onUpdated);
 			socket.off(RoomEvents.PLAYER_RECONNECTING, onPlayerReconnecting);
+			socket.off(RoomEvents.REPLACED, onReplaced);
 			socket.off(GameEvents.STATE, onGameState);
 			socket.off(GameEvents.STATE_DELTA, onGameStateDelta);
 			socket.off(GameEvents.ERROR, onGameError);
@@ -760,7 +774,7 @@ export default function GameRoom() {
 			socket.off("connect", onConnectRequestState);
 			socket.off("disconnect", onOwnDisconnect);
 		};
-	}, [user]);
+	}, [user, roomId]);
 
 	// Auto-end resolution turn when player has no activatable active effects
 	useEffect(() => {
@@ -829,9 +843,25 @@ export default function GameRoom() {
 		setShowLeaveConfirm(true);
 	};
 
-	const confirmLeave = () => {
-		socket.emit(RoomEvents.LEAVE, { roomId: roomInfo?.id });
-		navigate("/lobby");
+	const confirmLeave = async () => {
+		if (leavePending.current) return;
+		leavePending.current = true;
+		try {
+			const result: RoomCommandResult<Pick<RoomLeftPayload, "roomId">> = await socket
+				.timeout(5000).emitWithAck(RoomEvents.LEAVE, { roomId });
+			if (result.ok) {
+				navigate("/lobby", { replace: true });
+				return;
+			}
+			toast.error(result.message, { toasterId: "main-toaster" });
+			socket.emit(GameEvents.REQUEST_STATE, { roomId });
+		} catch {
+			toast.error(t("roomRequestTimeout"), { toasterId: "main-toaster" });
+			if (socket.connected) socket.emit(GameEvents.REQUEST_STATE, { roomId });
+		} finally {
+			leavePending.current = false;
+			setShowLeaveConfirm(false);
+		}
 	};
 
 	const handleReady = () => {
@@ -896,12 +926,6 @@ export default function GameRoom() {
 		value: string | number | number[] | string[] | Record<string, number>,
 	) => {
 		socket.emit(GameEvents.RESPOND, { value });
-	};
-
-	const handleGameOverClose = () => {
-		setShowGameOver(false);
-		setGameStatus("waiting");
-		setGameState(buildWaitingState(roomInfoRef.current));
 	};
 
 	// ── Render ───────────────────────────────────────────────────────────────
@@ -1097,10 +1121,10 @@ export default function GameRoom() {
 			)}
 
 			{/* Game over modal */}
-			{showGameOver && (
+			{gameResult && (
 				<GameOverModal
-					players={gameState.players}
-					onClose={handleGameOverClose}
+					players={gameResult}
+					onClose={() => setGameResult(null)}
 				/>
 			)}
 
