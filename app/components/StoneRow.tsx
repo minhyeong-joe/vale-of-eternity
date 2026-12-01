@@ -1,4 +1,5 @@
 import type { StoneCount } from "../types/game";
+import { useI18n } from "../i18n";
 
 type StoneSize = "sm" | "md";
 
@@ -65,6 +66,7 @@ export function StoneRow({
 	stoneValueBonus,
 	stoneOverrides,
 }: StoneRowProps) {
+	const { t } = useI18n();
 	const textClass = size === "sm" ? "text-xs" : "text-sm";
 	const valClass = size === "sm" ? "text-[10px]" : "text-xs";
 
@@ -126,7 +128,7 @@ export function StoneRow({
 				stones.blue === 0 &&
 				stones.purple === 0 && (
 					<span className={`${textClass} text-slate-300 italic`}>
-						No stones
+						{t("noStones")}
 					</span>
 				)}
 			{vps && (

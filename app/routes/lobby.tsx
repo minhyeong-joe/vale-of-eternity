@@ -35,6 +35,7 @@ export default function Lobby() {
 	const { user } = useUser();
 	const { lang, t } = useI18n();
 	const [rooms, setRooms] = useState<RoomInfo[]>([]);
+	const [roomSort, setRoomSort] = useState<{ key: "name" | "host" | "players" | "pace" | "status" | "access"; direction: "asc" | "desc" }>({ key: "name", direction: "asc" });
 	const [searchQuery, setSearchQuery] = useState("");
 	const [showCreateModal, setShowCreateModal] = useState(false);
 	const [pendingJoinRoom, setPendingJoinRoom] = useState<RoomInfo | null>(null);
@@ -87,6 +88,40 @@ export default function Lobby() {
 		(room) =>
 			room.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
 			room.hostUsername.toLowerCase().includes(searchQuery.toLowerCase()),
+	).sort((a, b) => {
+		let result = 0;
+		switch (roomSort.key) {
+			case "name": result = a.name.localeCompare(b.name); break;
+			case "host": result = a.hostUsername.localeCompare(b.hostUsername); break;
+			case "players": {
+				const fillA = a.currentPlayers / a.maxPlayers;
+				const fillB = b.currentPlayers / b.maxPlayers;
+				result = fillB - fillA || a.currentPlayers - b.currentPlayers || a.maxPlayers - b.maxPlayers;
+				break;
+			}
+			case "pace": {
+				const paceOrder = { chill: 0, slow: 1, fast: 2 };
+				result = paceOrder[a.pace] - paceOrder[b.pace];
+				break;
+			}
+			case "status": {
+				const statusOrder = { waiting: 0, "in-progress": 1, finished: 2 };
+				result = statusOrder[a.status] - statusOrder[b.status];
+				break;
+			}
+			case "access": result = Number(a.isPrivate) - Number(b.isPrivate); break;
+		}
+		return (roomSort.direction === "asc" ? result : -result) || a.id.localeCompare(b.id);
+	});
+	const toggleRoomSort = (key: typeof roomSort.key) => setRoomSort((current) => ({
+		key,
+		direction: current.key === key ? (current.direction === "asc" ? "desc" : "asc") : key === "players" ? "desc" : "asc",
+	}));
+	const sortHeader = (label: string, key: typeof roomSort.key, align: "left" | "center" = "left") => (
+		<button type="button" onClick={() => toggleRoomSort(key)} className={`inline-flex items-center gap-1 hover:text-white ${align === "center" ? "justify-center" : ""}`} aria-label={`${label}, ${roomSort.key === key ? (roomSort.direction === "asc" ? "ascending" : "descending") : "not sorted"}`}>
+			{label}
+			<i className={`fa-solid ${roomSort.key === key ? (roomSort.direction === "asc" ? "fa-arrow-up" : "fa-arrow-down") : "fa-sort"} text-[10px]`} aria-hidden="true" />
+		</button>
 	);
 
 	const handleJoin = (room: RoomInfo) => {
@@ -218,22 +253,22 @@ export default function Lobby() {
 										<thead>
 											<tr className="border-b border-slate-600">
 												<th className="text-left text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													{t("roomName")}
+													{sortHeader(t("roomName"), "name")}
 												</th>
 												<th className="text-left text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													{t("host")}
+													{sortHeader(t("host"), "host")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													{t("players")}
+													{sortHeader(t("players"), "players", "center")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													{t("pace")}
+													{sortHeader(t("pace"), "pace", "center")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													{t("status")}
+													{sortHeader(t("status"), "status", "center")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													{t("access")}
+													{sortHeader(t("access"), "access", "center")}
 												</th>
 												<th className="pb-3" />
 											</tr>
