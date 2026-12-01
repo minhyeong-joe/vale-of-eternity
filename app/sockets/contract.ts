@@ -133,6 +133,7 @@ export const GameEvents = {
     ACTIVATE:  'game:activate',
     /** Respond to a pending interaction (e.g. target selection). payload: RespondPayload */
     RESPOND:   'game:respond',
+    CANCEL:    'game:cancel',
     /** End your turn. No payload. */
     END_TURN:  'game:end-turn',
     /** Request a fresh state snapshot from the server (e.g. after page refresh). No payload. */
@@ -209,6 +210,7 @@ export interface ServerPlayer {
     area: number[];
     discard: number[];
     handCount: number;
+    blockedSummonCardIds?: number[];
     hand: number[];      // populated only for the requesting socket's player
     activeEffectsUsed: number[];
     stoneValueBonus: { red: number; blue: number; purple: number };
@@ -231,7 +233,9 @@ export interface ServerGameState {
     boardZones: { fire: number[]; water: number[]; earth: number[]; wind: number[]; dragon: number[] };
     boardMarkers: Record<string, string>;   // cardId (string key) → userId
     pendingInteraction: {
-        type: 'target' | 'card' | 'cards' | 'choice' | 'discardThenSummon' | 'stoneOverflow';
+        interactionId?: string;
+        canCancel?: boolean;
+        type: 'target' | 'card' | 'cards' | 'choice' | 'discardThenSummon' | 'stoneOverflow' | 'genieActivation';
         forUserId: string;
         cardId: number;
         context: Record<string, unknown>;

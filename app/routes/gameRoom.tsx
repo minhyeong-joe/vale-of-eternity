@@ -144,6 +144,7 @@ function transformServerState(
 		discardedCards: (sp.discard ?? []).map((id) => C[id]).filter(Boolean),
 		hand: (sp.hand ?? []).map((id) => C[id]).filter(Boolean),
 		handCount: sp.handCount,
+		blockedSummonCardIds: sp.blockedSummonCardIds ?? [],
 		activeEffectsUsed: sp.activeEffectsUsed ?? [],
 		stoneValueBonus: sp.stoneValueBonus ?? { red: 0, blue: 0, purple: 0 },
 		stoneOverrides: sp.stoneOverrides ?? [],
@@ -912,7 +913,7 @@ function GameRoom({ roomId }: { roomId: string }) {
 			gameState.pendingInteraction?.type === "genieActivation" &&
 			gameState.pendingInteraction?.forUserId === myPlayerId
 		) {
-			socket.emit(GameEvents.RESPOND, { value: cardId });
+			socket.emit(GameEvents.RESPOND, { value: cardId, interactionId: gameState.pendingInteraction.interactionId });
 		} else {
 			socket.emit(GameEvents.ACTIVATE, { cardId });
 		}
@@ -925,7 +926,7 @@ function GameRoom({ roomId }: { roomId: string }) {
 	const handleRespond = (
 		value: string | number | number[] | string[] | Record<string, number>,
 	) => {
-		socket.emit(GameEvents.RESPOND, { value });
+		socket.emit(GameEvents.RESPOND, { value, interactionId: gameState.pendingInteraction?.interactionId });
 	};
 
 	// ── Render ───────────────────────────────────────────────────────────────
@@ -1131,10 +1132,12 @@ function GameRoom({ roomId }: { roomId: string }) {
 			{/* Interaction modal (card effect requires player input) */}
 			{gameState.pendingInteraction && (
 				<InteractionModal
+					key={gameState.pendingInteraction.interactionId ?? `${gameState.pendingInteraction.cardId}-${gameState.pendingInteraction.type}`}
 					interaction={gameState.pendingInteraction}
 					myUserId={myPlayerId}
 					players={gameState.players}
 					onRespond={handleRespond}
+					onCancel={() => socket.emit(GameEvents.CANCEL, { interactionId: gameState.pendingInteraction?.interactionId })}
 				/>
 			)}
 

@@ -82,6 +82,7 @@ function RichLabel({ tokens }: { tokens: LabelToken[] }) {
 }
 
 interface InteractionModalProps {
+	onCancel?: () => void;
 	interaction: InteractionPayload;
 	myUserId: string;
 	players: Player[];
@@ -143,11 +144,18 @@ export function InteractionModal({
 	myUserId,
 	players,
 	onRespond,
+	onCancel,
 }: InteractionModalProps) {
 	const { t, cardName } = useI18n();
 	const [selectedCards, setSelectedCards] = useState<number[]>([]);
 	const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
 	const [stoneAdj, setStoneAdj] = useState<Partial<StoneCount>>({});
+	const cancelButton = interaction.canCancel && onCancel ? (
+		<button type="button" onClick={onCancel}
+			className="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold cursor-pointer">
+			{t("cancel")}
+		</button>
+	) : null;
 
 	// Only show modal to the player who needs to respond
 	if (interaction.forUserId !== myUserId) {
@@ -166,6 +174,13 @@ export function InteractionModal({
 	const ctx = interaction.context as Record<string, unknown>;
 	const type = interaction.type;
 	const me = players.find((p) => p.id === myUserId);
+	if (type === "genieActivation") {
+		return cancelButton ? createPortal(
+			<div className="fixed bottom-6 inset-x-0 z-50 flex justify-center pointer-events-none">
+				<div className="pointer-events-auto">{cancelButton}</div>
+			</div>, document.body,
+		) : null;
+	}
 
 	// ── stoneOverflow: choose which stones to keep (total must equal cap) ───
 	if (type === "stoneOverflow") {
@@ -257,6 +272,7 @@ export function InteractionModal({
 					>
 						{t("confirm")}
 					</button>
+					{cancelButton}
 				</div>
 			</div>,
 			document.body,
@@ -278,6 +294,7 @@ export function InteractionModal({
 					{targets.map((p) => (
 						<PlayerBtn key={p.id} player={p} onClick={() => onRespond(p.id)} />
 					))}
+					{cancelButton}
 				</div>
 			</div>,
 			document.body,
@@ -435,6 +452,7 @@ export function InteractionModal({
 							{t("confirm")}
 						</button>
 					)}
+					{cancelButton}
 				</div>
 			</div>,
 			document.body,
@@ -495,6 +513,7 @@ export function InteractionModal({
 					>
 						{t("confirm")}
 					</button>
+					{cancelButton}
 				</div>
 			</div>,
 			document.body,
@@ -533,6 +552,7 @@ export function InteractionModal({
 					>
 						{t("confirm")}
 					</button>
+					{cancelButton}
 				</div>
 			</div>,
 			document.body,
