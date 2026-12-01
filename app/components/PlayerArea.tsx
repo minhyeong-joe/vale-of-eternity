@@ -212,6 +212,7 @@ interface CardTileProps {
 	actionLabel?: string;
 	actionClass?: string;
 	actionDisabled?: boolean;
+	actionDestructive?: boolean;
 	onAction?: () => void;
 	secondaryLabel?: string;
 	secondaryClass?: string;
@@ -223,6 +224,7 @@ function CardTile({
 	actionLabel,
 	actionClass = "bg-amber-600/90 hover:bg-amber-500",
 	actionDisabled = false,
+	actionDestructive = false,
 	onAction,
 	secondaryLabel,
 	secondaryClass = "bg-slate-600/90 hover:bg-slate-500",
@@ -244,6 +246,7 @@ function CardTile({
 							}}
 							className={`w-full text-xs font-bold py-1.5 rounded-md ${actionClass} text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed`}
 						>
+							{actionDestructive && <i className="fa-solid fa-trash-can mr-1.5" aria-hidden="true" />}
 							{actionLabel}
 						</button>
 					)}
@@ -398,7 +401,8 @@ function FullPlayerArea({
 										key={card.id}
 										card={card}
 										actionLabel={canAct && isAction ? t("remove") : undefined}
-										actionClass="bg-rose-700/90 hover:bg-rose-600"
+										actionClass="bg-red-700/90 hover:bg-red-600"
+										actionDestructive
 										onAction={() => setPendingRemove(card)}
 										secondaryLabel={
 											canAct &&
@@ -493,6 +497,7 @@ function FullPlayerArea({
 					playerStones={player.stones}
 					stoneValueBonus={player.stoneValueBonus}
 					stoneOverrides={player.stoneOverrides}
+					destructive
 					title={t("removePayment")}
 					confirmLabel={t("remove")}
 					onConfirm={(payment) => {

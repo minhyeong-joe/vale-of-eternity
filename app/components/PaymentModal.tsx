@@ -75,6 +75,7 @@ interface PaymentModalProps {
 	stoneOverrides?: Array<{ from: string; countsAs: string }>;
 	title?: string;
 	confirmLabel?: string;
+	destructive?: boolean;
 	onConfirm: (payment: StoneCount) => void;
 	onCancel: () => void;
 }
@@ -87,6 +88,7 @@ export function PaymentModal({
 	stoneOverrides = [],
 	title,
 	confirmLabel,
+	destructive = false,
 	onConfirm,
 	onCancel,
 }: PaymentModalProps) {
@@ -131,7 +133,10 @@ export function PaymentModal({
 				style={{ minWidth: 260 }}
 				onClick={(e) => e.stopPropagation()}
 			>
-				<h3 className="text-white font-bold text-sm">{title ?? t("payStones")}</h3>
+				<h3 className={`${destructive ? "text-red-400" : "text-white"} font-bold text-sm`}>
+					{destructive && <i className="fa-solid fa-trash-can mr-2" aria-hidden="true" />}
+					{title ?? t("payStones")}
+				</h3>
 
 				<div className="rounded-lg overflow-hidden shadow-lg ring-1 ring-slate-600/60">
 					<CardImage card={card} width={80} height={118} />
@@ -191,8 +196,9 @@ export function PaymentModal({
 						onClick={() =>
 							onConfirm(FREE ? { red: 0, blue: 0, purple: 0 } : paid)
 						}
-						className="flex-1 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed border border-amber-500/70 text-white text-xs font-semibold transition-colors cursor-pointer"
+						className={`flex-1 py-2 rounded-lg ${destructive ? "bg-red-700 hover:bg-red-600 border-red-500/70" : "bg-amber-600 hover:bg-amber-500 border-amber-500/70"} disabled:opacity-40 disabled:cursor-not-allowed border text-white text-xs font-semibold transition-colors cursor-pointer`}
 					>
+						{destructive && <i className="fa-solid fa-trash-can mr-2" aria-hidden="true" />}
 						{confirmLabel ?? t("confirm")}
 					</button>
 				</div>
