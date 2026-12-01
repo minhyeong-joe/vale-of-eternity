@@ -1028,7 +1028,7 @@ function GameRoom({ roomId }: { roomId: string }) {
 					{/* Score strip */}
 					<div className="bg-slate-800/50 backdrop-blur-sm rounded-lg border border-slate-700/50 px-3 py-2 flex items-center gap-3 flex-wrap">
 						<span className="text-slate-500 text-[10px] uppercase tracking-widest flex-shrink-0">
-							Scores
+							{t("scores")}
 						</span>
 						<div className="flex items-center gap-4 flex-wrap flex-1">
 							{gameState.players.map((p) => (
