@@ -71,6 +71,8 @@ export interface FamilyZone {
 }
 
 export interface InteractionPayload {
+	interactionId?: string;
+	canCancel?: boolean;
     type: 'target' | 'card' | 'cards' | 'choice' | 'discardThenSummon' | 'stoneOverflow' | 'genieActivation';
     forUserId: string;
     cardId: number;
