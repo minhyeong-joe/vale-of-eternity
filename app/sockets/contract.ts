@@ -209,6 +209,7 @@ export interface ServerPlayer {
     area: number[];
     discard: number[];
     handCount: number;
+    blockedSummonCardIds?: number[];
     hand: number[];      // populated only for the requesting socket's player
     activeEffectsUsed: number[];
     stoneValueBonus: { red: number; blue: number; purple: number };

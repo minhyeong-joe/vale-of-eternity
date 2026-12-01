@@ -49,6 +49,7 @@ export interface Player {
     discardedCards: Card[];
     hand: Card[];               // actual cards for self; empty [] for opponents
     handCount: number;          // total hand size (use this for opponents)
+    blockedSummonCardIds?: number[];
     /** Card IDs whose active effect has already been triggered this resolution phase */
     activeEffectsUsed: number[];
     /** Per-stone-type bonus to base value (from permanent effects like Water Giant) */

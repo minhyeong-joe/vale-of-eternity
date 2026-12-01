@@ -144,6 +144,7 @@ function transformServerState(
 		discardedCards: (sp.discard ?? []).map((id) => C[id]).filter(Boolean),
 		hand: (sp.hand ?? []).map((id) => C[id]).filter(Boolean),
 		handCount: sp.handCount,
+		blockedSummonCardIds: sp.blockedSummonCardIds ?? [],
 		activeEffectsUsed: sp.activeEffectsUsed ?? [],
 		stoneValueBonus: sp.stoneValueBonus ?? { red: 0, blue: 0, purple: 0 },
 		stoneOverrides: sp.stoneOverrides ?? [],

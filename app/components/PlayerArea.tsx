@@ -211,6 +211,7 @@ interface CardTileProps {
 	/** Label for the action button — if undefined, no button is shown */
 	actionLabel?: string;
 	actionClass?: string;
+	actionDisabled?: boolean;
 	onAction?: () => void;
 	secondaryLabel?: string;
 	secondaryClass?: string;
@@ -221,6 +222,7 @@ function CardTile({
 	card,
 	actionLabel,
 	actionClass = "bg-amber-600/90 hover:bg-amber-500",
+	actionDisabled = false,
 	onAction,
 	secondaryLabel,
 	secondaryClass = "bg-slate-600/90 hover:bg-slate-500",
@@ -235,11 +237,12 @@ function CardTile({
 				<div className="flex flex-col gap-1 pt-1.5">
 					{actionLabel && (
 						<button
+							disabled={actionDisabled}
 							onClick={(e) => {
 								e.stopPropagation();
 								onAction?.();
 							}}
-							className={`w-full text-xs font-bold py-1.5 rounded-md ${actionClass} text-white transition-colors cursor-pointer`}
+							className={`w-full text-xs font-bold py-1.5 rounded-md ${actionClass} text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed`}
 						>
 							{actionLabel}
 						</button>
@@ -437,6 +440,7 @@ function FullPlayerArea({
 									key={card.id}
 									card={card}
 									actionLabel={canAct && isAction ? t("summon") : undefined}
+									actionDisabled={player.blockedSummonCardIds?.includes(card.id)}
 									actionClass="bg-amber-600/90 hover:bg-amber-500"
 									onAction={() => setPendingSummon(card)}
 								/>
