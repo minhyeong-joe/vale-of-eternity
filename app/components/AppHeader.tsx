@@ -55,13 +55,13 @@ export default function AppHeader() {
 		<>
 			<header
 				ref={headerRef}
-				className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700/50 px-4 py-2.5 flex w-full items-center justify-between"
+				className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700/50 px-4 py-2.5 grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3"
 			>
-				<h1 className="title-glow text-2xl font-bold text-white flex-shrink-0">
+				<h1 className="title-glow col-span-2 col-start-1 row-start-1 min-w-0 text-2xl font-bold text-white lg:col-span-1">
 					Vale of Eternity
 				</h1>
 
-				<div className="hidden sm:flex items-center gap-12 cursor-default select-none">
+				<div className="col-span-3 col-start-1 row-start-2 hidden items-center justify-center gap-12 cursor-default select-none sm:flex lg:col-span-1 lg:col-start-2 lg:row-start-1">
 					<a
 						onClick={() => navigate("/lobby")}
 						className={`hover:text-white transition-colors duration-200 ${window.location.pathname === "/lobby" ? "text-white" : "text-slate-400 cursor-pointer"}`}
@@ -78,7 +78,7 @@ export default function AppHeader() {
 					</a>
 				</div>
 
-				<div className="hidden sm:flex items-center gap-3 flex-shrink-0">
+				<div className="col-start-3 row-start-1 hidden min-w-0 items-center justify-end gap-3 sm:flex">
 					<button
 						onClick={toggleLang}
 						className="flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer select-none"
@@ -89,7 +89,7 @@ export default function AppHeader() {
 						<span className={lang === "ko" ? "text-white" : "text-slate-500"}>한국어</span>
 					</button>
 					<div className="w-px h-4 bg-slate-700" />
-					<span className="text-slate-300 text-sm">
+					<span className="min-w-0 max-w-32 truncate text-slate-300 text-sm" title={user?.username}>
 						<i className="fa-solid fa-user mr-2 text-slate-400" />
 						{user?.username || t("guest")}
 					</span>
@@ -98,7 +98,7 @@ export default function AppHeader() {
 							logout();
 							navigate("/");
 						}}
-						className="flex items-center gap-1.5 text-slate-400 hover:text-white text-sm transition-colors duration-200 cursor-pointer"
+						className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white text-sm transition-colors duration-200 cursor-pointer"
 					>
 						<i className="fa-solid fa-right-from-bracket" />
 						{t("signOut")}
@@ -107,7 +107,7 @@ export default function AppHeader() {
 
 				<button
 					onClick={handleMenuToggle}
-					className="sm:hidden flex items-center justify-center w-8 h-8 text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer"
+					className="col-start-3 row-start-1 justify-self-end sm:hidden flex items-center justify-center w-8 h-8 text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer"
 					aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
 					aria-expanded={menuOpen}
 				>
