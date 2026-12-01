@@ -95,7 +95,7 @@ const PHASE_KO: Record<Phase, string> = {
 const TEXT = {
 	en: {
 		lobby: "Lobby",
-		ruleBook: "Rule book",
+		ruleBook: "How to Play",
 		switchLanguage: "Switch language",
 		closeMenu: "Close menu",
 		openMenu: "Open menu",
@@ -234,7 +234,7 @@ const TEXT = {
 	},
 	ko: {
 		lobby: "로비",
-		ruleBook: "룰북",
+		ruleBook: "플레이방법",
 		switchLanguage: "언어 전환",
 		closeMenu: "메뉴 닫기",
 		openMenu: "메뉴 열기",

@@ -6,10 +6,10 @@ import { CardRepository } from "~/components/CardRepository";
 
 export function meta({}: Route.MetaArgs) {
 	return [
-		{ title: "Rule Book - Vale of Eternity" },
+		{ title: "How to Play - Vale of Eternity" },
 		{
 			name: "description",
-			content: "Vale of Eternity Board Game rule book and interface guide",
+			content: "How to Play Vale of Eternity — game rules and interface guide",
 		},
 	];
 }

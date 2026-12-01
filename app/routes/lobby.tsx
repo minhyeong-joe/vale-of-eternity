@@ -40,9 +40,14 @@ export default function Lobby() {
 	const [pendingJoinRoom, setPendingJoinRoom] = useState<RoomInfo | null>(null);
 
 	const [membership, setMembership] = useState<Pick<RoomInfo, "id"> | null>(null);
+	const membershipDialogRef = useRef<HTMLDialogElement>(null);
 	const pendingCommand = useRef(false);
 	const autoResumeAttempted = useRef(false);
 	const skipAutoResume = location.state?.skipAutoResume === true;
+
+	useEffect(() => {
+		if (user && membership) membershipDialogRef.current?.showModal();
+	}, [user, membership]);
 
 	useEffect(() => {
 		if (!user) return;
@@ -207,19 +212,6 @@ export default function Lobby() {
 									</div>
 								</div>
 
-								{membership && (
-									<div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-800 px-3 py-2">
-										<span className="text-sm text-slate-200">{t("existingRoom")}</span>
-										<button
-											type="button"
-											onClick={() => void sendRoomCommand(RoomEvents.RESUME, { roomId: membership.id })}
-											className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
-										>
-											{t("returnToRoom")}
-										</button>
-									</div>
-								)}
-
 								{/* Rooms Table */}
 								<div className="overflow-x-auto">
 									<table className="w-full">
@@ -372,6 +364,28 @@ export default function Lobby() {
 					</main>
 				</div>
 			</div>
+
+			{membership && (
+				<dialog
+					ref={membershipDialogRef}
+					aria-labelledby="existing-room-message"
+					onCancel={(event) => event.preventDefault()}
+					className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-600/70 bg-slate-900 p-8 text-center text-white shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+				>
+					<p id="existing-room-message" className="mb-6 text-base font-semibold leading-relaxed text-slate-100">
+						{t("existingRoom")}
+					</p>
+					<button
+						type="button"
+						autoFocus
+						onClick={() => void sendRoomCommand(RoomEvents.RESUME, { roomId: membership.id })}
+						className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-950/40 transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
+					>
+						<i className="fa-solid fa-arrow-rotate-left" aria-hidden="true" />
+						{t("returnToRoom")}
+					</button>
+				</dialog>
+			)}
 
 			{/* Create Room Modal */}
 			{showCreateModal && (

@@ -152,18 +152,18 @@ export function GameHeader({
 
 	return (
 		<>
-			<header ref={headerRef} className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700/50 px-4 py-2.5 flex items-center gap-3">
+			<header ref={headerRef} className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700/50 px-4 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
+				<div className="col-span-2 col-start-1 row-start-1 flex min-w-0 items-center gap-3 xl:col-span-1">
 				{/* Title */}
 				<h1 className="title-glow text-base font-bold text-white flex-shrink-0 text-center leading-tight">
-				<span className="sm:hidden">Vale<br/>of<br/>Eternity</span>
-				<span className="hidden sm:inline whitespace-nowrap">Vale of Eternity</span>
+				<span className="whitespace-nowrap">Vale of Eternity</span>
 			</h1>
 
 				{/* Room name + info icon */}
 				{roomName && (
 					<div
 						ref={triggerRef}
-						className="hidden sm:flex items-center gap-1.5 text-slate-300 text-sm cursor-default select-none flex-shrink-0"
+						className="hidden sm:flex min-w-0 items-center gap-1.5 text-slate-300 text-sm cursor-default select-none"
 						onMouseEnter={handleRoomInfoEnter}
 						onMouseLeave={handleRoomInfoLeave}
 					>
@@ -175,11 +175,10 @@ export function GameHeader({
 					</div>
 				)}
 
-				{/* Separator */}
-				{roomName && <div className="hidden sm:block w-px h-4 bg-slate-700 flex-shrink-0" />}
+				</div>
 
 				{/* Game info cluster — changes based on game status */}
-				<div className="flex items-center gap-3 flex-wrap flex-1 min-w-0 justify-center">
+				<div className="col-span-3 col-start-1 row-start-2 flex min-w-0 flex-wrap items-center justify-center gap-3 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:max-w-lg">
 					{status === "waiting" || status === "finished" ? (
 						/* ── Waiting / finished: start button (host) or waiting label ── */
 						isHost ? (
@@ -266,7 +265,7 @@ export function GameHeader({
 				</div>
 
 				{/* Right side: Settings (host only, waiting only) + Leave */}
-				<div className="hidden sm:flex items-center gap-3 flex-shrink-0">
+				<div className="col-start-3 row-start-1 hidden min-w-0 items-center justify-end gap-3 sm:flex">
 					{isHost && status === "waiting" && roomSettings && onSaveSettings && (
 						<button
 							onClick={() => setShowSettings(true)}
@@ -289,7 +288,7 @@ export function GameHeader({
 
 				<button
 					onClick={handleMenuToggle}
-					className="sm:hidden flex items-center justify-center w-8 h-8 text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer flex-shrink-0"
+					className="col-start-3 row-start-1 justify-self-end sm:hidden flex items-center justify-center w-8 h-8 text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer flex-shrink-0"
 					aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
 					aria-expanded={menuOpen}
 				>
