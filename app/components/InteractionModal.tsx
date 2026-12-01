@@ -173,6 +173,16 @@ export function InteractionModal({
 
 	const ctx = interaction.context as Record<string, unknown>;
 	const type = interaction.type;
+	// Treat the discard step separately from the following free-summon step.
+	// Selecting a card FROM the discard pile is recovery, not discarding.
+	const isDiscard = type !== "stoneOverflow" && (
+		(type === "discardThenSummon" && ctx.phase !== "pickSummon") ||
+		ctx.phase === "pickTargetCard" ||
+		(ctx.source !== "discardPile" && /\bdiscard\b/i.test(String(ctx.prompt ?? "")) &&
+			!/\bfrom (?:the )?discard pile\b/i.test(String(ctx.prompt ?? ""))));
+	const discardIcon = <i className="fa-solid fa-trash-can mr-2" aria-hidden="true" />;
+	const promptClass = `${isDiscard ? "text-red-400" : "text-white"} font-bold text-sm text-center`;
+	const confirmClass = `px-6 py-2 rounded-lg ${isDiscard ? "bg-red-700 hover:bg-red-600" : "bg-amber-600 hover:bg-amber-500"} disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer`;
 	const me = players.find((p) => p.id === myUserId);
 	if (type === "genieActivation") {
 		return cancelButton ? createPortal(
@@ -225,7 +235,7 @@ export function InteractionModal({
 					<h3 className="text-amber-300 font-bold text-sm text-center">
 						{t("stoneLimitReached", { cap })}
 					</h3>
-					<p className="text-slate-400 text-xs text-center">
+					<p className="text-red-400 font-bold text-sm text-center">
 						{t("discardStonesKeep", {
 							count: excess,
 							plural: excess !== 1 ? "s" : "",
@@ -268,7 +278,7 @@ export function InteractionModal({
 					<button
 						disabled={!canConfirm}
 						onClick={() => onRespond(kept)}
-						className="px-6 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
+						className={confirmClass}
 					>
 						{t("confirm")}
 					</button>
@@ -288,7 +298,8 @@ export function InteractionModal({
 			<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
 				<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 				<div className="relative bg-slate-800/98 border border-slate-600/80 rounded-xl shadow-2xl p-5 flex flex-col gap-3 min-w-[220px]">
-					<h3 className="text-white font-bold text-sm text-center">
+					<h3 className={promptClass}>
+						{isDiscard && discardIcon}
 						{t("chooseTarget")}
 					</h3>
 					{targets.map((p) => (
@@ -334,7 +345,8 @@ export function InteractionModal({
 			<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
 				<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 				<div className="relative bg-slate-800/98 border border-slate-600/80 rounded-xl shadow-2xl p-5 flex flex-col gap-3 min-w-[220px]">
-					<h3 className="text-white font-bold text-sm text-center">
+					<h3 className={promptClass}>
+						{isDiscard && discardIcon}
 						{isMulti ? t("chooseOptions", { count: pickCount }) : t("chooseOption")}
 					</h3>
 					{isMulti && (
@@ -447,9 +459,9 @@ export function InteractionModal({
 						<button
 							disabled={selectedOptions.length !== pickCount}
 							onClick={() => onRespond(selectedOptions)}
-							className="px-6 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
+							className={confirmClass}
 						>
-							{t("confirm")}
+							{isDiscard && discardIcon}{t("confirm")}
 						</button>
 					)}
 					{cancelButton}
@@ -490,7 +502,8 @@ export function InteractionModal({
 			<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
 				<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 				<div className="relative bg-slate-800/98 border border-slate-600/80 rounded-xl shadow-2xl p-5 flex flex-col items-center gap-3 max-w-sm">
-					<h3 className="text-white font-bold text-sm text-center">
+					<h3 className={promptClass}>
+						{isDiscard && discardIcon}
 						{String(ctx.prompt ?? t("chooseCard"))}
 					</h3>
 					<div className="flex flex-wrap gap-2 justify-center">
@@ -509,9 +522,9 @@ export function InteractionModal({
 							onRespond(selectedCards[0]);
 							setSelectedCards([]);
 						}}
-						className="px-6 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
+						className={confirmClass}
 					>
-						{t("confirm")}
+						{isDiscard && discardIcon}{t("confirm")}
 					</button>
 					{cancelButton}
 				</div>
@@ -529,7 +542,8 @@ export function InteractionModal({
 			<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
 				<div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 				<div className="relative bg-slate-800/98 border border-slate-600/80 rounded-xl shadow-2xl p-5 flex flex-col items-center gap-3 max-w-sm">
-					<h3 className="text-white font-bold text-sm text-center">
+					<h3 className={promptClass}>
+						{isDiscard && discardIcon}
 						{String(ctx.prompt ?? t("chooseCard"))}
 					</h3>
 					<p className="text-slate-500 text-[10px]">
@@ -548,9 +562,9 @@ export function InteractionModal({
 					<button
 						disabled={selectedCards.length === 0}
 						onClick={() => onRespond(selectedCards)}
-						className="px-6 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
+						className={confirmClass}
 					>
-						{t("confirm")}
+						{isDiscard && discardIcon}{t("confirm")}
 					</button>
 					{cancelButton}
 				</div>
