@@ -20,6 +20,7 @@ import {
 } from "../sockets/contract";
 import type { InteractionPayload } from "../types/game";
 import { GameHeader } from "../components/GameHeader";
+import { GameEventHistory } from "../components/GameEventHistory";
 import { GameBoard } from "../components/GameBoard";
 import { PlayerArea } from "../components/PlayerArea";
 import { InteractionModal } from "../components/InteractionModal";
@@ -932,7 +933,8 @@ function GameRoom({ roomId }: { roomId: string }) {
 	// ── Render ───────────────────────────────────────────────────────────────
 
 	return (
-		<div className="game-room-container fixed inset-0 overflow-y-auto">
+		<div className="game-room-container fixed inset-0 overflow-y-auto pb-16">
+			<GameEventHistory key={roomId} roomId={roomId} />
 			<div className="fixed inset-0 bg-black/65 pointer-events-none" />
 
 			<div className="relative min-h-screen flex flex-col">
