@@ -271,6 +271,10 @@ export interface GameActionPayload {
     action: GameAction;
     userId: string;
     username: string;
+    /** True when an end-turn action advances resolution automatically. */
+    automatic?: boolean;
+    /** Resolution turns skipped while processing an end-turn action, in turn order. */
+    skippedPlayers?: { userId: string; username: string }[];
     /** Card acted upon (hunt-pick, sell, tame, summon, remove, activate, interaction) */
     cardId?: number;
     /** Stones the player received as a result (sell) */
