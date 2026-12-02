@@ -341,6 +341,8 @@ function GameRoom({ roomId }: { roomId: string }) {
 	);
 
 	const [anims, setAnims] = useState<AnimSpec[]>([]);
+	const [viewedPlayerId, setViewedPlayerId] = useState<string>();
+	const viewedPlayerRef = useRef<string | undefined>(undefined);
 	const [gameResult, setGameResult] = useState<Player[] | null>(null);
 	const leavePending = useRef(false);
 	const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
@@ -532,6 +534,16 @@ function GameRoom({ roomId }: { roomId: string }) {
 			navigate("/lobby", { replace: true, state: { skipAutoResume: true } });
 		};
 		socket.on(RoomEvents.REPLACED, onReplaced);
+		const onSpectatingDisabled = (payload: { roomId: string }) => {
+			if (payload.roomId !== roomId) return;
+			toast.info(t("spectatingDisabled"), { toasterId: "main-toaster" });
+			navigate("/lobby", { replace: true, state: { skipAutoResume: true } });
+		};
+		const onRoomError = ({ message }: { message: string }) => {
+			toast.error(message, { toasterId: "main-toaster" });
+		};
+		socket.on(RoomEvents.SPECTATING_DISABLED, onSpectatingDisabled);
+		socket.on(RoomEvents.ERROR, onRoomError);
 
 		// ── Game events ───────────────────────────────────────────────────
 
@@ -545,7 +557,11 @@ function GameRoom({ roomId }: { roomId: string }) {
 			}
 
 			const prevState = gameStateRef.current;
-			const newAnims = computeAnimations(prevState, newState, capturePositions());
+			const viewpointChanged = viewedPlayerRef.current !== ss.viewedPlayerId;
+			viewedPlayerRef.current = ss.viewedPlayerId;
+			setViewedPlayerId(ss.viewedPlayerId);
+			if (viewpointChanged) setAnims([]);
+			const newAnims = viewpointChanged ? [] : computeAnimations(prevState, newState, capturePositions());
 			if (gameStatusRef.current === "in-progress") {
 				const anyScoreUp = newState.players.some((np) => {
 					const pp = prevState.players.find((p) => p.id === np.id);
@@ -767,6 +783,8 @@ function GameRoom({ roomId }: { roomId: string }) {
 			socket.off(RoomEvents.UPDATED, onUpdated);
 			socket.off(RoomEvents.PLAYER_RECONNECTING, onPlayerReconnecting);
 			socket.off(RoomEvents.REPLACED, onReplaced);
+			socket.off(RoomEvents.SPECTATING_DISABLED, onSpectatingDisabled);
+			socket.off(RoomEvents.ERROR, onRoomError);
 			socket.off(GameEvents.STATE, onGameState);
 			socket.off(GameEvents.STATE_DELTA, onGameStateDelta);
 			socket.off(GameEvents.ERROR, onGameError);
@@ -829,9 +847,13 @@ function GameRoom({ roomId }: { roomId: string }) {
 	// ── Derived values ───────────────────────────────────────────────────────
 
 	const myPlayerId = user.userId;
-	const myPlayer = gameState.players.find((p) => p.id === myPlayerId);
-	const opponents = gameState.players.filter((p) => p.id !== myPlayerId);
-	const isMyTurn = gameState.activePlayerId === myPlayerId;
+	const spectators = roomInfo?.spectators ?? [];
+	const isSpectator = spectators.some((member) => member.userId === myPlayerId);
+	const canChooseView = isSpectator && gameStatus === "in-progress";
+	const displayedPlayerId = isSpectator ? (canChooseView ? viewedPlayerId : undefined) : myPlayerId;
+	const myPlayer = gameState.players.find((p) => p.id === displayedPlayerId);
+	const opponents = gameState.players.filter((p) => p.id !== displayedPlayerId);
+	const isMyTurn = !isSpectator && gameState.activePlayerId === myPlayerId;
 	const isHost = roomInfo?.hostUserId === myPlayerId;
 	const roomHostName = isHost ? user.username : (roomInfo?.hostUsername ?? "");
 
@@ -874,13 +896,15 @@ function GameRoom({ roomId }: { roomId: string }) {
 		socket.emit(GameEvents.START);
 	};
 
-	const handleUpdateRoom = (data: RoomSettingsFormData) => {
+	const handleUpdateRoom = (data: RoomSettingsFormData, confirmRemoveSpectators = false) => {
 		if (!roomInfo) return;
 		const payload: RoomUpdatePayload = {
 			roomId: roomInfo.id,
 			name: data.name,
 			pace: data.pace,
 			maxPlayers: data.maxPlayers,
+			allowSpectators: data.allowSpectators,
+			confirmRemoveSpectators,
 			password: data.password === "" ? null : data.password,
 			isPrivate: data.password != null && data.password !== "",
 		};
@@ -952,9 +976,16 @@ function GameRoom({ roomId }: { roomId: string }) {
 					pace={roomInfo?.pace ?? "chill"}
 					isPrivate={roomInfo?.isPrivate ?? false}
 					isHost={isHost}
+					isSpectator={isSpectator}
+					spectators={roomInfo.allowSpectators ? spectators : undefined}
+					canPlay={roomInfo.currentPlayers < roomInfo.maxPlayers}
+					onSwitchRole={roomInfo.allowSpectators ? () => socket.emit(RoomEvents.SET_ROLE, {
+						roomId, role: isSpectator ? "player" : "spectator",
+					}) : undefined}
 					roomSettings={{
 						name: roomInfo?.name ?? "",
 						maxPlayers: roomInfo?.maxPlayers ?? 4,
+						allowSpectators: roomInfo?.allowSpectators ?? false,
 						pace: roomInfo?.pace ?? "chill",
 						password: "",
 					}}
@@ -976,7 +1007,13 @@ function GameRoom({ roomId }: { roomId: string }) {
 								const opponentIsHost = roomInfo.hostUserId === p.id;
 								const opponentIsReady = roomPlayer?.isReady ?? false;
 								return (
-									<div key={p.id} className="flex-1 min-w-0 relative">
+									<div key={p.id} className={`flex-1 min-w-0 relative ${canChooseView ? "cursor-pointer rounded-lg hover:ring-1 hover:ring-amber-400" : ""}`}
+										onClick={canChooseView ? () => socket.emit(GameEvents.VIEW_PLAYER, { roomId, playerId: p.id }) : undefined}>
+										{canChooseView && (
+											<button type="button" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:rounded focus:bg-slate-900 focus:px-2 focus:py-1">
+												{t("viewPlayer", { name: p.username })}
+											</button>
+										)}
 										{!isConnected && (
 											<div className="absolute inset-0 bg-black/50 z-10 flex items-center justify-center rounded-lg backdrop-blur-sm">
 												<span className="text-slate-300 text-xs font-medium animate-pulse">
@@ -996,6 +1033,7 @@ function GameRoom({ roomId }: { roomId: string }) {
 										)}
 										<PlayerArea
 											player={p}
+										disableCardExpansion={canChooseView}
 											isSelf={false}
 											isActive={p.id === gameState.activePlayerId}
 											gameStatus={gameStatus}
@@ -1083,10 +1121,10 @@ function GameRoom({ roomId }: { roomId: string }) {
 										).options ?? [])
 									: undefined
 							}
-							onSummon={handleSummon}
-							onRemove={handleRemove}
-							onActivate={handleActivate}
-							onEndTurn={handleEndTurn}
+							onSummon={isSpectator ? undefined : handleSummon}
+							onRemove={isSpectator ? undefined : handleRemove}
+							onActivate={isSpectator ? undefined : handleActivate}
+							onEndTurn={isSpectator ? undefined : handleEndTurn}
 						/>
 					)}
 				</main>

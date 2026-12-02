@@ -47,6 +47,7 @@ export function PlayerAvatar({ color, size }: { color: string; size: number }) {
 interface PlayerAreaProps {
 	player: Player;
 	isSelf: boolean;
+	disableCardExpansion?: boolean;
 	isMyTurn?: boolean;
 	/** True when this player is the active player (derived from activePlayerId) */
 	isActive?: boolean;
@@ -74,6 +75,7 @@ interface PlayerAreaProps {
 
 function CompactPlayerArea({
 	player,
+	disableCardExpansion,
 	isActive,
 	gameStatus,
 	isHost,
@@ -82,6 +84,7 @@ function CompactPlayerArea({
 	turnNumber,
 }: {
 	player: Player;
+	disableCardExpansion?: boolean;
 	isActive: boolean;
 	gameStatus?: GameStatus;
 	isHost?: boolean;
@@ -181,6 +184,7 @@ function CompactPlayerArea({
 						label={`${player.username} - ${t("summoned")}`}
 						emptyText={t("none")}
 						stretch={true}
+						noExpand={disableCardExpansion}
 					/>
 				</div>
 
@@ -583,6 +587,7 @@ function FullPlayerArea({
 export function PlayerArea({
 	player,
 	isSelf,
+	disableCardExpansion,
 	isMyTurn = false,
 	isActive = false,
 	phase = "",
@@ -619,6 +624,7 @@ export function PlayerArea({
 	return (
 		<CompactPlayerArea
 			player={player}
+			disableCardExpansion={disableCardExpansion}
 			isActive={isActive}
 			gameStatus={gameStatus}
 			isHost={isHost}
