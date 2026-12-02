@@ -337,6 +337,7 @@ export function GameHeader({
 			{showSettings && roomSettings && onSaveSettings && (
 				<RoomSettingsModal
 					currentSettings={roomSettings}
+					isPrivate={isPrivate}
 					minPlayers={currentPlayerCount}
 					spectators={spectators}
 					isSpectator={isSpectator}

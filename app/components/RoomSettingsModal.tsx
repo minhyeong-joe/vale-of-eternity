@@ -55,6 +55,7 @@ const PACE_OPTIONS: {
 interface RoomSettingsModalProps {
 	/** Current room configuration pre-fills the form */
 	currentSettings?: RoomSettingsFormData;
+	isPrivate?: boolean;
 	defaultRoomName?: string; // used only in create mode, ignored if currentSettings is provided
 	/** Minimum allowed maxPlayers (= current number of players in-room) */
 	minPlayers?: number;
@@ -69,6 +70,7 @@ interface RoomSettingsModalProps {
 
 export function RoomSettingsModal({
 	currentSettings,
+	isPrivate = false,
 	defaultRoomName,
 	minPlayers,
 	spectators = [],
@@ -84,6 +86,8 @@ export function RoomSettingsModal({
 		null,
 	);
 	const [removalConfirmed, setRemovalConfirmed] = useState(false);
+	const [editPassword, setEditPassword] = useState(false);
+	const showPasswordInput = !currentSettings || editPassword;
 	const {
 		register,
 		handleSubmit,
@@ -94,7 +98,7 @@ export function RoomSettingsModal({
 		resolver: zodResolver(roomSettingsSchema),
 		defaultValues: {
 			name: currentSettings?.name || defaultRoomName || "",
-			password: currentSettings?.password || "",
+			password: "",
 			maxPlayers: currentSettings?.maxPlayers || 4,
 			allowSpectators: currentSettings?.allowSpectators ?? false,
 			pace: currentSettings?.pace || "chill",
@@ -119,11 +123,15 @@ export function RoomSettingsModal({
 		setConfirmation(null);
 	};
 
+	const saveSettings = (data: RoomSettingsFormData, confirmRemoveSpectators: boolean) => {
+		onSave({ ...data, password: showPasswordInput ? data.password : undefined }, confirmRemoveSpectators);
+	};
+
 	const confirmRemoval = () => {
 		setRemovalConfirmed(true);
 		setConfirmation(null);
 		if (confirmation === "save") {
-			void handleSubmit((data) => onSave(data, true))();
+			void handleSubmit((data) => saveSettings(data, true))();
 		}
 	};
 
@@ -180,7 +188,7 @@ export function RoomSettingsModal({
 							setConfirmation("save");
 							return;
 						}
-						onSave(data, removalConfirmed && !data.allowSpectators);
+						saveSettings(data, removalConfirmed && !data.allowSpectators);
 					})}
 					className="px-6 py-5 space-y-5"
 				>
@@ -200,7 +208,16 @@ export function RoomSettingsModal({
 					</div>
 
 					{/* Password */}
-					<div>
+					{currentSettings && (
+						<div className="flex items-center justify-between gap-3 text-sm text-slate-300">
+							<span>{t(isPrivate ? "private" : "public")}</span>
+							<label className="flex cursor-pointer items-center gap-2">
+								<input type="checkbox" checked={editPassword} onChange={(event) => setEditPassword(event.target.checked)} />
+								{t("changeRoomPassword")}
+							</label>
+						</div>
+					)}
+					{showPasswordInput && <div>
 						<label className="block text-sm font-medium text-slate-300 mb-2">
 							{t("password")}
 							<span className="ml-2 text-xs text-slate-500 font-normal">
@@ -212,11 +229,12 @@ export function RoomSettingsModal({
 							<input
 								{...register("password")}
 								type="password"
+								autoComplete="new-password"
 								placeholder={t("optionalPassword")}
 								className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm"
 							/>
 						</div>
-					</div>
+					</div>}
 
 					{/* Max Players */}
 					<div>

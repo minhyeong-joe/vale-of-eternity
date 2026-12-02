@@ -905,8 +905,10 @@ function GameRoom({ roomId }: { roomId: string }) {
 			maxPlayers: data.maxPlayers,
 			allowSpectators: data.allowSpectators,
 			confirmRemoveSpectators,
-			password: data.password === "" ? null : data.password,
-			isPrivate: data.password != null && data.password !== "",
+			...(data.password !== undefined && {
+				password: data.password || null,
+				isPrivate: data.password !== "",
+			}),
 		};
 		socket.emit(RoomEvents.UPDATE, payload);
 	};
@@ -987,7 +989,6 @@ function GameRoom({ roomId }: { roomId: string }) {
 						maxPlayers: roomInfo?.maxPlayers ?? 4,
 						allowSpectators: roomInfo?.allowSpectators ?? false,
 						pace: roomInfo?.pace ?? "chill",
-						password: "",
 					}}
 					currentPlayerCount={roomInfo?.currentPlayers ?? 0}
 					onSaveSettings={handleUpdateRoom}
