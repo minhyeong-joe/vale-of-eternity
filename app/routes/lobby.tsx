@@ -158,7 +158,10 @@ export default function Lobby() {
 			} else if (event === RoomEvents.RESUME) {
 				setMembership(null);
 			}
-			toast.error(result.message, { toasterId: "main-toaster" });
+			toast.error(
+				result.code === "WRONG_PASSWORD" ? t("incorrectRoomPassword") : result.message,
+				{ toasterId: "main-toaster" },
+			);
 		} catch {
 			toast.error(t("roomRequestTimeout"), { toasterId: "main-toaster" });
 			if (socket.connected) socket.emit(LobbyEvents.GET_ROOMS);

@@ -169,7 +169,7 @@ export default function AuthPage() {
 
 							{authError && (
 								<p className="text-red-400 text-sm text-center mt-2">
-									{authError}
+									{authError === "Incorrect username or password" ? t("incorrectCredentials") : authError}
 								</p>
 							)}
 
