@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type {
 	Card,
 	Player,
@@ -171,7 +172,8 @@ function CompactPlayerArea({
 				{/* Summoned — flex-1 so it fills the available space */}
 				<div className="flex flex-col gap-1 flex-1 min-w-0">
 					<span className="text-slate-400 text-[9px] uppercase tracking-wide">
-						{t("summoned")} ({player.summonedCards.length} {round ? `/ ${round}` : ""})
+						{t("summoned")} ({player.summonedCards.length}{" "}
+						{round ? `/ ${round}` : ""})
 					</span>
 					<CardStack
 						cards={player.summonedCards}
@@ -246,7 +248,12 @@ function CardTile({
 							}}
 							className={`w-full text-xs font-bold py-1.5 rounded-md ${actionClass} text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed`}
 						>
-							{actionDestructive && <i className="fa-solid fa-trash-can mr-1.5" aria-hidden="true" />}
+							{actionDestructive && (
+								<i
+									className="fa-solid fa-trash-can mr-1.5"
+									aria-hidden="true"
+								/>
+							)}
 							{actionLabel}
 						</button>
 					)}
@@ -268,6 +275,50 @@ function CardTile({
 }
 
 // ─── Full self area ───────────────────────────────────────────────────────
+
+function EndTurnConfirmation({
+	onConfirm,
+	onCancel,
+}: {
+	onConfirm: () => void;
+	onCancel: () => void;
+}) {
+	const { t } = useI18n();
+	const dialog = useRef<HTMLDialogElement>(null);
+	useEffect(() => {
+		dialog.current?.showModal();
+	}, []);
+	return createPortal(
+		<dialog
+			ref={dialog}
+			aria-labelledby="end-turn-confirmation"
+			onCancel={onCancel}
+			className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-slate-600 bg-slate-900 p-6 text-white shadow-2xl backdrop:bg-black/60"
+		>
+			<p id="end-turn-confirmation" className="mb-6 font-semibold">
+				{t("endTurnConfirmation")}
+			</p>
+			<div className="flex justify-end gap-3">
+				<button
+					type="button"
+					autoFocus
+					onClick={onCancel}
+					className="cursor-pointer rounded-lg bg-slate-700 px-4 py-2 text-sm hover:bg-slate-600"
+				>
+					{t("cancel")}
+				</button>
+				<button
+					type="button"
+					onClick={onConfirm}
+					className="cursor-pointer rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold hover:bg-green-500"
+				>
+					{t("confirm")}
+				</button>
+			</div>
+		</dialog>,
+		document.body,
+	);
+}
 
 function FullPlayerArea({
 	player,
@@ -301,6 +352,10 @@ function FullPlayerArea({
 	const { t } = useI18n();
 	const [pendingSummon, setPendingSummon] = useState<Card | null>(null);
 	const [pendingRemove, setPendingRemove] = useState<Card | null>(null);
+	const [confirmEndTurn, setConfirmEndTurn] = useState(false);
+	useEffect(() => {
+		setConfirmEndTurn(false);
+	}, [isMyTurn, phase]);
 
 	const canAct = isMyTurn;
 	const isAction = phase === "action";
@@ -372,6 +427,15 @@ function FullPlayerArea({
 						</div>
 					</div>
 				</div>
+				{isMyTurn && phase === "action" && (
+					<button
+						type="button"
+						onClick={() => setConfirmEndTurn(true)}
+						className="ml-auto shrink-0 self-center cursor-pointer rounded-lg border border-green-500/70 bg-green-600/80 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-green-600"
+					>
+						{t("endTurn")}
+					</button>
+				)}
 			</div>
 
 			{/* Cards area — both sections fill width evenly */}
@@ -379,7 +443,8 @@ function FullPlayerArea({
 				{/* Summoned / area cards */}
 				<div className="flex flex-col gap-1.5 flex-1 min-w-0">
 					<span className="text-slate-300 text-xs font-medium">
-						{t("summoned")} ({player.summonedCards.length} {round ? `/ ${round}` : ""})
+						{t("summoned")} ({player.summonedCards.length}{" "}
+						{round ? `/ ${round}` : ""})
 					</span>
 					{player.summonedCards.length === 0 ? (
 						<span className="text-slate-500 text-xs italic">
@@ -436,7 +501,9 @@ function FullPlayerArea({
 						</span>
 					</span>
 					{player.hand.length === 0 ? (
-						<span className="text-slate-500 text-xs italic">{t("emptyHand")}</span>
+						<span className="text-slate-500 text-xs italic">
+							{t("emptyHand")}
+						</span>
 					) : (
 						<div className="flex flex-wrap gap-1.5">
 							{player.hand.map((card) => (
@@ -444,7 +511,9 @@ function FullPlayerArea({
 									key={card.id}
 									card={card}
 									actionLabel={canAct && isAction ? t("summon") : undefined}
-									actionDisabled={player.blockedSummonCardIds?.includes(card.id)}
+									actionDisabled={player.blockedSummonCardIds?.includes(
+										card.id,
+									)}
 									actionClass="bg-amber-600/90 hover:bg-amber-500"
 									onAction={() => setPendingSummon(card)}
 								/>
@@ -454,16 +523,14 @@ function FullPlayerArea({
 				</div>
 			</div>
 
-			{/* End Turn button — hidden during hunting and resolution (turn advances server-side on pick) */}
-			{isMyTurn && phase !== "hunting" && phase !== "resolution" && (
-				<div className="flex gap-2 pt-2 border-t border-slate-600/50">
-					<button
-						onClick={onEndTurn}
-						className="ml-auto text-xs py-1.5 px-4 rounded-lg bg-amber-600/80 hover:bg-amber-600 border border-amber-500/70 text-white font-semibold transition-colors cursor-pointer"
-					>
-						{t("endTurn")}
-					</button>
-				</div>
+			{confirmEndTurn && isMyTurn && phase === "action" && (
+				<EndTurnConfirmation
+					onCancel={() => setConfirmEndTurn(false)}
+					onConfirm={() => {
+						setConfirmEndTurn(false);
+						onEndTurn?.();
+					}}
+				/>
 			)}
 
 			{/* Summon payment modal */}
