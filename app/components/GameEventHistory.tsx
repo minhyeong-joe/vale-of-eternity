@@ -21,6 +21,16 @@ function normalizePhase(value: string | undefined): Phase | undefined {
 		? phase : undefined;
 }
 
+function transitionTrigger(previous: Entry, next: Entry): GameActionPayload["action"] | undefined {
+	if (previous.round === next.round) {
+		if (previous.phase === "hunting" && next.phase === "action") return "hunt-pick";
+		if (previous.phase === "action" && next.phase === "resolution") return "end-turn";
+		if (previous.phase === "resolution" && next.phase === "finished") return "end-turn";
+	}
+	if (previous.phase === "resolution" && next.phase === "hunting" &&
+		previous.round != null && next.round === previous.round + 1) return "end-turn";
+}
+
 export function GameEventHistory({ roomId }: { roomId: string }) {
 	const { t, lang, cardName, phaseName } = useI18n();
 	const [entries, setEntries] = useState<Entry[]>([]);
@@ -34,17 +44,43 @@ export function GameEventHistory({ roomId }: { roomId: string }) {
 	const latestPhase = useRef<Entry | null>(null);
 
 	useEffect(() => {
+		let transition: { id: number; action: GameActionPayload["action"] } | undefined;
+		let awaitingSnapshot = true;
+		const resetOrdering = () => {
+			transition = undefined;
+			awaitingSnapshot = true;
+		};
 		const receive = (payload: GameActionPayload) => {
 			const entry = {
 				...payload,
 				receivedAt: Date.now(),
 				id: ++sequence.current,
 			};
-			setEntries((previous) =>
-				payload.action === "start"
-					? [entry, ...(latestPhase.current ? [latestPhase.current] : [])]
-					: [...previous, entry],
-			);
+			const actionEntries: Entry[] = [entry];
+			if (payload.action === "end-turn") {
+				for (const player of payload.skippedPlayers ?? []) {
+					actionEntries.push({
+						...player,
+						action: "end-turn",
+						automatic: true,
+						receivedAt: entry.receivedAt,
+						id: ++sequence.current,
+					});
+				}
+			}
+			const initialPhase = latestPhase.current;
+			const triggeredPhaseId = transition?.action === payload.action ? transition.id : undefined;
+			transition = undefined;
+			setEntries((previous) => {
+				const last = previous.at(-1);
+				if (payload.action === "start") {
+					return initialPhase ? [entry, { ...initialPhase, receivedAt: entry.receivedAt }] : [entry];
+				}
+				if (last && last.id === triggeredPhaseId) {
+					return [...previous.slice(0, -1), ...actionEntries, { ...last, receivedAt: entry.receivedAt }];
+				}
+				return [...previous, ...actionEntries];
+			});
 			if (payload.action === "start") following.current = true;
 			if (!isOpen.current || !following.current) {
 				setFlash(true);
@@ -57,8 +93,15 @@ export function GameEventHistory({ roomId }: { roomId: string }) {
 			const round = state.round;
 			const phase = normalizePhase(state.phase);
 			if (!phase || round == null) return;
-			if (latestPhase.current?.round === round && latestPhase.current.phase === phase) return;
+			const previousPhase = latestPhase.current;
+			// A join or reconnect snapshot can reflect actions this client never received.
+			const liveUpdate = !awaitingSnapshot;
+			awaitingSnapshot = false;
+			if (previousPhase?.round === round && previousPhase.phase === phase) return;
 			const entry: Entry = { action: "phase-transition", userId: "", username: "", receivedAt: Date.now(), id: ++sequence.current, round, phase };
+			// The snapshot arrives first. Match the next action only for known live transitions.
+			const action = liveUpdate && previousPhase ? transitionTrigger(previousPhase, entry) : undefined;
+			transition = action ? { id: entry.id, action } : undefined;
 			latestPhase.current = entry;
 			setEntries(previous => [...previous, entry]);
 			if (!isOpen.current || !following.current) {
@@ -68,10 +111,12 @@ export function GameEventHistory({ roomId }: { roomId: string }) {
 		};
 		socket.on(GameEvents.STATE, receivePhase);
 		socket.on(GameEvents.STATE_DELTA, receivePhase);
+		socket.on("disconnect", resetOrdering);
 		return () => {
 			socket.off(GameEvents.ACTION, receive);
 			socket.off(GameEvents.STATE, receivePhase);
 			socket.off(GameEvents.STATE_DELTA, receivePhase);
+			socket.off("disconnect", resetOrdering);
 		};
 	}, [roomId]);
 
@@ -183,7 +228,7 @@ export function GameEventHistory({ roomId }: { roomId: string }) {
 												{entry.action === "phase-transition" ? (
 													<>{t("round")} {entry.round} &middot; {phase ? phaseName(phase) : entry.phase}</>
 												) : <>
-												<strong>{entry.username}</strong> {verbs[entry.action]}{" "}
+												<strong>{entry.username}</strong> {entry.automatic ? t("automaticallyEndedTurn") : verbs[entry.action]}{" "}
 												{card ? (
 													<span className="text-amber-200">
 														{cardName(card)}

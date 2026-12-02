@@ -24,6 +24,8 @@ export const RoomEvents = {
     LEAVE:   'room:leave',
     /** client -> server | payload: RoomUpdatePayload  | Update room settings (host only, waiting status only) */
     UPDATE:  'room:update',
+    SET_ROLE: 'room:set-role',
+    SPECTATING_DISABLED: 'room:spectating-disabled',
     /** server -> client | payload: RoomJoinedPayload  | Sent to all room sockets when any player joins */
     JOINED:  'room:joined',
     /** server -> client | payload: RoomLeftPayload    | Sent to leaving socket and remaining sockets */
@@ -49,6 +51,7 @@ export interface RoomCreatePayload {
     pace?: 'chill' | 'slow' | 'fast';
     isPrivate?: boolean;
     maxPlayers?: number;
+    allowSpectators?: boolean;
     password?: string;
 }
 
@@ -67,6 +70,8 @@ export interface RoomUpdatePayload {
     pace?: 'chill' | 'slow' | 'fast';
     isPrivate?: boolean;
     maxPlayers?: number;
+    allowSpectators?: boolean;
+    confirmRemoveSpectators?: boolean;
     /** Pass null to clear the password (make room public) */
     password?: string | null;
 }
@@ -80,10 +85,13 @@ export interface RoomInfo {
     isPrivate: boolean;
     maxPlayers: number;
     currentPlayers: number;
+    allowSpectators?: boolean;
+    currentSpectators?: number;
     status: 'waiting' | 'in-progress' | 'finished';
 }
 
 export interface RoomDetail extends RoomInfo {
+    spectators?: { userId: string; username: string }[];
     players: { userId: string; username: string; isConnected: boolean, isReady: boolean }[];
 }
 
@@ -119,6 +127,7 @@ export const GameEvents = {
     // client → server
     /** Emit to start a game (host only). No payload. */
     START:     'game:start',
+    VIEW_PLAYER: 'game:view-player',
     /** Hunt phase: claim a card on the board. payload: HuntPickPayload */
     HUNT_PICK: 'game:hunt-pick',
     /** Action phase: sell a claimed card for stones. payload: SellPayload */
@@ -220,9 +229,10 @@ export interface ServerPlayer {
 }
 
 export interface ServerGameState {
+    viewedPlayerId?: string;
     roomId: string;
     round: number;
-    phase: 'hunting' | 'action' | 'resolution';
+    phase: 'hunting' | 'action' | 'resolution' | 'finished';
     firstPlayerIndex: number;
     activePlayerIndex: number;
     /** Server may send player indices (number) or userIds (string) */
@@ -261,6 +271,10 @@ export interface GameActionPayload {
     action: GameAction;
     userId: string;
     username: string;
+    /** True when an end-turn action advances resolution automatically. */
+    automatic?: boolean;
+    /** Resolution turns skipped while processing an end-turn action, in turn order. */
+    skippedPlayers?: { userId: string; username: string }[];
     /** Card acted upon (hunt-pick, sell, tame, summon, remove, activate, interaction) */
     cardId?: number;
     /** Stones the player received as a result (sell) */

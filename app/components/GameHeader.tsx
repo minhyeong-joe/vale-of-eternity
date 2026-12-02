@@ -52,11 +52,15 @@ interface GameHeaderProps {
 	isPrivate?: boolean;
 	/** True when the current player is the host */
 	isHost?: boolean;
+	isSpectator?: boolean;
+	spectators?: { userId: string; username: string }[];
+	canPlay?: boolean;
+	onSwitchRole?: () => void;
 	/** Current settings passed to the settings modal form */
 	roomSettings?: RoomSettingsFormData;
 	/** Number of players currently in the room (caps min maxPlayers in settings) */
 	currentPlayerCount?: number;
-	onSaveSettings?: (data: RoomSettingsFormData) => void;
+	onSaveSettings?: (data: RoomSettingsFormData, confirmRemoveSpectators?: boolean) => void;
 	onReady?: () => void;
 	roomPlayers?: Array<{ userId: string; username: string; isReady: boolean; isConnected: boolean }>;
 }
@@ -77,6 +81,10 @@ export function GameHeader({
 	pace,
 	isPrivate,
 	isHost,
+	isSpectator,
+	spectators,
+	canPlay,
+	onSwitchRole,
 	roomSettings,
 	currentPlayerCount = 2,
 	onSaveSettings,
@@ -85,6 +93,7 @@ export function GameHeader({
 }: GameHeaderProps) {
 	const { t, phaseName } = useI18n();
 	const [showSettings, setShowSettings] = useState(false);
+	const [showSpectators, setShowSpectators] = useState(false);
 	const [tooltipPos, setTooltipPos] = useState<{
 		left: number;
 		top: number;
@@ -179,6 +188,33 @@ export function GameHeader({
 
 				{/* Game info cluster — changes based on game status */}
 				<div className="col-span-3 col-start-1 row-start-2 flex min-w-0 flex-wrap items-center justify-center gap-3 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:max-w-lg">
+					{spectators && (
+						<div className="group relative text-sm text-slate-300" onBlur={(event) => {
+							if (!event.currentTarget.contains(event.relatedTarget)) setShowSpectators(false);
+						}}>
+							<button type="button" className="peer flex cursor-pointer items-center gap-1.5 rounded px-2 py-1"
+								aria-label={`${t("spectators")}: ${spectators.length}`}
+								onClick={() => setShowSpectators((visible) => !visible)}
+								onKeyDown={(event) => {
+									if (event.key === "Escape") setShowSpectators(false);
+								}}>
+								<i className="fa-solid fa-eye" aria-hidden="true" />
+								{spectators.length}
+							</button>
+							{spectators.length > 0 && (
+								<ul className={`absolute left-1/2 top-full z-50 max-h-48 w-max max-w-56 -translate-x-1/2 overflow-y-auto rounded border border-slate-600 bg-slate-900 p-2 ${showSpectators ? "block" : "hidden group-hover:block peer-focus-visible:block"}`}>
+									{spectators.map((viewer) => <li key={viewer.userId} className="break-all px-1 py-0.5">{viewer.username}</li>)}
+								</ul>
+							)}
+						</div>
+					)}
+					{isSpectator && <span className="text-xs font-semibold text-amber-300">{t("spectating")}</span>}
+					{status === "waiting" && onSwitchRole && (
+						<button type="button" onClick={onSwitchRole} disabled={isSpectator && !canPlay}
+							className="cursor-pointer rounded-lg border border-slate-600 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50">
+							{t(isSpectator ? "play" : "spectate")}
+						</button>
+					)}
 					{status === "waiting" || status === "finished" ? (
 						/* ── Waiting / finished: start button (host) or waiting label ── */
 						isHost ? (
@@ -190,7 +226,7 @@ export function GameHeader({
 								<i className="fa-solid fa-play text-[11px]" />
 								{status === "finished" ? t("newGame") : t("startGame")}
 							</button>
-						) : (
+						) : !isSpectator ? (
 							<button
 								onClick={onReady}
 								className={`flex items-center gap-2 px-5 py-1.5 rounded-lg border text-white font-bold text-sm transition-colors cursor-pointer ${
@@ -202,7 +238,7 @@ export function GameHeader({
 								<i className={`fa-solid ${amIReady ? "fa-xmark" : "fa-check"} text-[11px]`} />
 								{amIReady ? t("cancelReady") : t("ready")}
 							</button>
-						)
+						) : null
 					) : (
 						/* ── In-progress: round / phase / turn / dots ── */
 						<>
@@ -302,9 +338,11 @@ export function GameHeader({
 				<RoomSettingsModal
 					currentSettings={roomSettings}
 					minPlayers={currentPlayerCount}
+					spectators={spectators}
+					isSpectator={isSpectator}
 					onClose={() => setShowSettings(false)}
-					onSave={(data) => {
-						onSaveSettings(data);
+					onSave={(data, confirmRemoveSpectators) => {
+						onSaveSettings(data, confirmRemoveSpectators);
 						setShowSettings(false);
 					}}
 				/>

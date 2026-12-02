@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,6 +10,7 @@ const roomSettingsSchema = z.object({
 	name: z.string().min(1, "Room name is required"),
 	password: z.string().optional(),
 	maxPlayers: z.number().min(2).max(4),
+	allowSpectators: z.boolean(),
 	pace: z.enum(["chill", "slow", "fast"]),
 });
 
@@ -57,22 +58,37 @@ interface RoomSettingsModalProps {
 	defaultRoomName?: string; // used only in create mode, ignored if currentSettings is provided
 	/** Minimum allowed maxPlayers (= current number of players in-room) */
 	minPlayers?: number;
+	spectators?: { userId: string; username: string }[];
+	isSpectator?: boolean;
 	onClose: () => void;
-	onSave: (data: RoomSettingsFormData) => void;
+	onSave: (
+		data: RoomSettingsFormData,
+		confirmRemoveSpectators?: boolean,
+	) => void;
 }
 
 export function RoomSettingsModal({
 	currentSettings,
 	defaultRoomName,
 	minPlayers,
+	spectators = [],
+	isSpectator = false,
 	onClose,
 	onSave,
 }: RoomSettingsModalProps) {
 	const { t } = useI18n();
+	const switchLabelId = useId();
+	const confirmationTitleId = useId();
+	const confirmationDialog = useRef<HTMLDialogElement>(null);
+	const [confirmation, setConfirmation] = useState<"toggle" | "save" | null>(
+		null,
+	);
+	const [removalConfirmed, setRemovalConfirmed] = useState(false);
 	const {
 		register,
 		handleSubmit,
 		control,
+		setValue,
 		formState: { errors },
 	} = useForm<RoomSettingsFormData>({
 		resolver: zodResolver(roomSettingsSchema),
@@ -80,18 +96,36 @@ export function RoomSettingsModal({
 			name: currentSettings?.name || defaultRoomName || "",
 			password: currentSettings?.password || "",
 			maxPlayers: currentSettings?.maxPlayers || 4,
+			allowSpectators: currentSettings?.allowSpectators ?? false,
 			pace: currentSettings?.pace || "chill",
 		},
 	});
 
+	useEffect(() => {
+		if (confirmation) confirmationDialog.current?.showModal();
+	}, [confirmation]);
+
 	// Close on Escape
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape") onClose();
+			if (e.key === "Escape" && !confirmationDialog.current?.open) onClose();
 		};
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [onClose]);
+
+	const cancelRemoval = () => {
+		setValue("allowSpectators", true, { shouldDirty: true });
+		setConfirmation(null);
+	};
+
+	const confirmRemoval = () => {
+		setRemovalConfirmed(true);
+		setConfirmation(null);
+		if (confirmation === "save") {
+			void handleSubmit((data) => onSave(data, true))();
+		}
+	};
 
 	// Only allow maxPlayers values that don't drop below the current player count
 	const allowedMaxPlayers = minPlayers
@@ -135,7 +169,21 @@ export function RoomSettingsModal({
 				</div>
 
 				{/* Form */}
-				<form onSubmit={handleSubmit(onSave)} className="px-6 py-5 space-y-5">
+				<form
+					onSubmit={handleSubmit((data) => {
+						if (
+							currentSettings?.allowSpectators &&
+							!data.allowSpectators &&
+							spectators.length > 0 &&
+							!removalConfirmed
+						) {
+							setConfirmation("save");
+							return;
+						}
+						onSave(data, removalConfirmed && !data.allowSpectators);
+					})}
+					className="px-6 py-5 space-y-5"
+				>
 					{/* Room Name */}
 					<div>
 						<label className="block text-sm font-medium text-slate-300 mb-2">
@@ -211,6 +259,90 @@ export function RoomSettingsModal({
 						/>
 					</div>
 
+					<div>
+						<div className="flex items-center justify-between gap-3">
+							<span
+								id={switchLabelId}
+								className="text-sm font-medium text-slate-300"
+							>
+								{t("allowSpectators")}
+							</span>
+							<Controller
+								name="allowSpectators"
+								control={control}
+								render={({ field }) => (
+									<button
+										type="button"
+										role="switch"
+										aria-labelledby={switchLabelId}
+										aria-checked={field.value}
+										disabled={isSpectator}
+										onClick={() => {
+											const enabled = !field.value;
+											field.onChange(enabled);
+											setRemovalConfirmed(false);
+											if (!enabled && spectators.length > 0)
+												setConfirmation("toggle");
+										}}
+										className="flex cursor-pointer items-center gap-2 rounded text-xs font-semibold text-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+									>
+										<span
+											aria-hidden="true"
+											className={`relative h-6 w-11 rounded-full border border-white/20 transition-colors ${field.value ? "bg-blue-600" : "bg-slate-900"}`}
+										>
+											<span
+												className={`absolute left-0.5 top-0.75 h-4 w-4 rounded-full bg-white transition-transform ${field.value ? "translate-x-5" : ""}`}
+											/>
+										</span>
+									</button>
+								)}
+							/>
+						</div>
+						{isSpectator && (
+							<p className="mt-1 text-xs text-slate-300">{t("hostMustPlay")}</p>
+						)}
+					</div>
+
+					{confirmation && (
+						<dialog
+							ref={confirmationDialog}
+							aria-labelledby={confirmationTitleId}
+							onCancel={(event) => {
+								event.preventDefault();
+								cancelRemoval();
+							}}
+							className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-slate-600 bg-slate-900 p-6 text-white backdrop:bg-black/60"
+						>
+							<p id={confirmationTitleId} className="font-semibold">
+								{t("removeSpectatorsConfirm")}
+							</p>
+							<ul className="my-4 max-h-40 overflow-y-auto text-sm text-slate-300">
+								{spectators.map((member) => (
+									<li key={member.userId} className="break-all">
+										{member.username}
+									</li>
+								))}
+							</ul>
+							<div className="flex justify-end gap-3">
+								<button
+									type="button"
+									autoFocus
+									onClick={cancelRemoval}
+									className="cursor-pointer rounded bg-slate-700 px-4 py-2 text-sm"
+								>
+									{t("cancel")}
+								</button>
+								<button
+									type="button"
+									onClick={confirmRemoval}
+									className="cursor-pointer rounded bg-red-700 px-4 py-2 text-sm"
+								>
+									{t("confirm")}
+								</button>
+							</div>
+						</dialog>
+					)}
+
 					{/* Game Pace */}
 					<div>
 						<label className="block text-sm font-medium text-slate-300 mb-2">
@@ -240,7 +372,12 @@ export function RoomSettingsModal({
 											<span
 												className={`text-xs ${field.value === option.value ? "text-blue-200" : "text-slate-500"}`}
 											>
-												{t(`${option.value}Desc` as "chillDesc" | "slowDesc" | "fastDesc")}
+												{t(
+													`${option.value}Desc` as
+														| "chillDesc"
+														| "slowDesc"
+														| "fastDesc",
+												)}
 											</span>
 										</button>
 									))}

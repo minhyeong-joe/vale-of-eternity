@@ -125,11 +125,8 @@ export default function Lobby() {
 	);
 
 	const handleJoin = (room: RoomInfo) => {
-		if (
-			room.status !== "waiting" ||
-			room.currentPlayers === room.maxPlayers
-		)
-			return;
+		if (room.status === "finished" || (!room.allowSpectators &&
+			(room.status !== "waiting" || room.currentPlayers >= room.maxPlayers))) return;
 
 		if (room.isPrivate) {
 			setPendingJoinRoom(room);
@@ -193,6 +190,7 @@ export default function Lobby() {
 			pace: data.pace,
 			isPrivate: !!data.password,
 			maxPlayers: data.maxPlayers,
+			allowSpectators: data.allowSpectators,
 			password: data.password || undefined,
 		};
 
@@ -289,7 +287,8 @@ export default function Lobby() {
 													const isFull =
 														room.currentPlayers === room.maxPlayers;
 													const isJoinable =
-														room.status === "waiting" && !isFull;
+														room.status !== "finished" &&
+														((room.status === "waiting" && !isFull) || room.allowSpectators);
 
 													return (
 														<tr
@@ -316,6 +315,12 @@ export default function Lobby() {
 																	className={`text-sm font-medium ${isFull ? "text-red-400" : "text-slate-300"}`}
 																>
 																	{room.currentPlayers}/{room.maxPlayers}
+																	{(room.allowSpectators || !!room.currentSpectators) && (
+																		<span className="ml-2 whitespace-nowrap text-slate-300" aria-label={`${t("spectators")}: ${room.currentSpectators ?? 0}`}>
+																			<i className="fa-solid fa-eye mr-1" aria-hidden="true" />
+																			{room.currentSpectators ?? 0}
+																		</span>
+																	)}
 																</span>
 															</td>
 
@@ -372,7 +377,7 @@ export default function Lobby() {
 																	disabled={!isJoinable}
 																	className="text-sm font-semibold py-1.5 px-4 rounded-lg transition-colors duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-blue-600/80 hover:enabled:bg-blue-600 text-white"
 																>
-																	{t("join")}
+																	{t(isJoinable && (isFull || room.status === "in-progress") ? "joinAsSpectator" : "join")}
 																</button>
 															</td>
 														</tr>
