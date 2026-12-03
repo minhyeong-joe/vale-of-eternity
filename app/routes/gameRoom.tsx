@@ -990,7 +990,6 @@ function GameRoom({ roomId }: { roomId: string }) {
 					onStartGame={handleStartGame}
 					roomName={roomInfo?.name ?? ""}
 					roomHost={roomHostName}
-					pace={roomInfo?.pace ?? "chill"}
 					isPrivate={roomInfo?.isPrivate ?? false}
 					isHost={isHost}
 					isSpectator={isSpectator}

@@ -35,7 +35,7 @@ export default function Lobby() {
 	const { user } = useUser();
 	const { lang, t } = useI18n();
 	const [rooms, setRooms] = useState<RoomInfo[]>([]);
-	const [roomSort, setRoomSort] = useState<{ key: "name" | "host" | "players" | "pace" | "status" | "access"; direction: "asc" | "desc" }>({ key: "name", direction: "asc" });
+	const [roomSort, setRoomSort] = useState<{ key: "name" | "host" | "players" | "status" | "access"; direction: "asc" | "desc" }>({ key: "name", direction: "asc" });
 	const [searchQuery, setSearchQuery] = useState("");
 	const [showCreateModal, setShowCreateModal] = useState(false);
 	const [pendingJoinRoom, setPendingJoinRoom] = useState<RoomInfo | null>(null);
@@ -97,11 +97,6 @@ export default function Lobby() {
 				const fillA = a.currentPlayers / a.maxPlayers;
 				const fillB = b.currentPlayers / b.maxPlayers;
 				result = fillB - fillA || a.currentPlayers - b.currentPlayers || a.maxPlayers - b.maxPlayers;
-				break;
-			}
-			case "pace": {
-				const paceOrder = { chill: 0, slow: 1, fast: 2 };
-				result = paceOrder[a.pace] - paceOrder[b.pace];
 				break;
 			}
 			case "status": {
@@ -263,9 +258,6 @@ export default function Lobby() {
 													{sortHeader(t("players"), "players", "center")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
-													{sortHeader(t("pace"), "pace", "center")}
-												</th>
-												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
 													{sortHeader(t("status"), "status", "center")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
@@ -278,7 +270,7 @@ export default function Lobby() {
 											{filteredRooms.length === 0 ? (
 												<tr>
 													<td
-														colSpan={7}
+													colSpan={6}
 														className="text-center text-slate-400 py-10 text-sm"
 													>
 														<i className="fa-solid fa-dungeon text-slate-600 text-3xl mb-3 block" />
@@ -324,22 +316,6 @@ export default function Lobby() {
 																			{room.currentSpectators ?? 0}
 																		</span>
 																	)}
-																</span>
-															</td>
-
-															{/* Pace */}
-															<td className="py-3.5 pr-4 text-center">
-																<span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-300 bg-sky-900/40 px-2.5 py-1 rounded-full border border-sky-700/40">
-																	<i
-																		className={`${
-																			room.pace === "chill"
-																				? "fa-solid fa-mug-hot"
-																				: room.pace === "slow"
-																					? "fa-solid fa-hourglass-half"
-																					: "fa-solid fa-bolt"
-																		} text-[10px]`}
-																	/>
-																	{t(room.pace)}
 																</span>
 															</td>
 

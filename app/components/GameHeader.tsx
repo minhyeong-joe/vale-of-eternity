@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import type { Phase, Player, GameStatus } from "../types/game";
 import { RoomSettingsModal } from "./RoomSettingsModal";
-import type { GamePace, RoomSettingsFormData } from "./RoomSettingsModal";
+import type { RoomSettingsFormData } from "./RoomSettingsModal";
 import { useI18n } from "../i18n";
 import { GameReference } from "./GameReference";
 
@@ -28,12 +28,6 @@ const PHASE_CFG: Partial<
 	},
 };
 
-const PACE_CFG: Record<GamePace, { icon: string }> = {
-	chill: { icon: "fa-solid fa-mug-hot" },
-	slow: { icon: "fa-solid fa-hourglass-half" },
-	fast: { icon: "fa-solid fa-bolt" },
-};
-
 // ─── Props ─────────────────────────────────────────────────────────────────
 
 interface GameHeaderProps {
@@ -48,7 +42,6 @@ interface GameHeaderProps {
 	/** Room metadata for the info chip + settings */
 	roomName?: string;
 	roomHost?: string;
-	pace?: GamePace;
 	isPrivate?: boolean;
 	/** True when the current player is the host */
 	isHost?: boolean;
@@ -78,7 +71,6 @@ export function GameHeader({
 	onStartGame,
 	roomName,
 	roomHost,
-	pace,
 	isPrivate,
 	isHost,
 	isSpectator,
@@ -145,12 +137,17 @@ export function GameHeader({
 	const phaseConf = phase
 		? PHASE_CFG[phase as import("../types/game").Phase]
 		: null;
-	const paceConf = pace ? PACE_CFG[pace] : null;
 	const activePlayer = players.find((p) => p.id === activePlayerId);
 	const isMyTurn = activePlayerId === myPlayerId;
-	const paceLabel = pace
-		? `${t(pace)} (${t(`${pace}Desc` as "chillDesc" | "slowDesc" | "fastDesc")})`
-		: "";
+	const spectatorStatus = roomSettings && (
+		<div className="flex items-center gap-2 text-xs text-slate-300">
+			<i
+				className={`fa-solid ${roomSettings.allowSpectators ? "fa-eye" : "fa-eye-slash"} w-4 shrink-0 text-center text-slate-500`}
+				aria-hidden="true"
+			/>
+			<span>{t(roomSettings.allowSpectators ? "spectatorsAllowed" : "spectatorsNotAllowed")}</span>
+		</div>
+	);
 
 	const isAllReady = roomPlayers ? roomPlayers.every((p) => p.isReady && p.isConnected) : false;
 	const amIReady = roomPlayers
@@ -371,12 +368,6 @@ export function GameHeader({
 												<span>{t("host")}: <span className="text-white font-medium">{roomHost}</span></span>
 											</div>
 										)}
-										{paceConf && (
-											<div className="flex items-center gap-2 text-xs text-slate-300">
-												<i className={`${paceConf.icon} text-slate-500 w-4 text-center`} />
-												<span>{paceLabel}</span>
-											</div>
-										)}
 										<div className="flex items-center gap-2 text-xs text-slate-300">
 											{isPrivate ? (
 												<>
@@ -390,6 +381,7 @@ export function GameHeader({
 												</>
 											)}
 										</div>
+										{spectatorStatus}
 									</div>
 									<div className="my-1 border-t border-slate-700/50" />
 								</>
@@ -444,14 +436,6 @@ export function GameHeader({
 									</span>
 								</div>
 							)}
-							{paceConf && (
-								<div className="flex items-center gap-2 text-xs text-slate-300">
-									<i
-										className={`${paceConf.icon} text-slate-500 w-3 text-center`}
-									/>
-									<span>{paceLabel}</span>
-								</div>
-							)}
 							<div className="flex items-center gap-2 text-xs text-slate-300">
 								{isPrivate ? (
 									<>
@@ -465,6 +449,7 @@ export function GameHeader({
 									</>
 								)}
 							</div>
+							{spectatorStatus}
 						</div>
 					</div>,
 					document.body,
