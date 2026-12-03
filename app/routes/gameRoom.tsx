@@ -21,6 +21,7 @@ import {
 import type { InteractionPayload } from "../types/game";
 import { GameHeader } from "../components/GameHeader";
 import { GameEventHistory } from "../components/GameEventHistory";
+import { RoomChat } from "../components/RoomChat";
 import { GameBoard } from "../components/GameBoard";
 import { PlayerArea } from "../components/PlayerArea";
 import { InteractionModal } from "../components/InteractionModal";
@@ -346,6 +347,8 @@ function GameRoom({ roomId }: { roomId: string }) {
 	const [gameResult, setGameResult] = useState<Player[] | null>(null);
 	const leavePending = useRef(false);
 	const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+	const [openPanel, setOpenPanel] = useState<"chat" | "history" | null>(null);
+	const roomPanels = useRef<HTMLDivElement>(null);
 	const [selfReconnectStart, setSelfReconnectStart] = useState<number | null>(
 		null,
 	);
@@ -832,6 +835,15 @@ function GameRoom({ roomId }: { roomId: string }) {
 		gameState.players,
 	]);
 
+	useEffect(() => {
+		if (!openPanel) return;
+		const onOutsidePress = (event: PointerEvent) => {
+			if (event.target instanceof Node && !roomPanels.current?.contains(event.target)) setOpenPanel(null);
+		};
+		document.addEventListener("pointerdown", onOutsidePress);
+		return () => document.removeEventListener("pointerdown", onOutsidePress);
+	}, [openPanel]);
+
 	if (!user) return null;
 
 	if (!roomInfo) {
@@ -960,7 +972,10 @@ function GameRoom({ roomId }: { roomId: string }) {
 
 	return (
 		<div className="game-room-container fixed inset-0 overflow-y-auto pb-16">
-			<GameEventHistory key={roomId} roomId={roomId} />
+			<div ref={roomPanels} className="fixed bottom-3 right-3 z-40 flex items-center gap-2">
+				<GameEventHistory roomId={roomId} open={openPanel === "history"} onToggle={() => setOpenPanel((panel) => panel === "history" ? null : "history")} />
+				<RoomChat roomId={roomId} userId={myPlayerId} open={openPanel === "chat"} onToggle={() => setOpenPanel((panel) => panel === "chat" ? null : "chat")} />
+			</div>
 			<div className="fixed inset-0 bg-black/65 pointer-events-none" />
 
 			<div className="relative min-h-screen flex flex-col">

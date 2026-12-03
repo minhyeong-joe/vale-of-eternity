@@ -10,5 +10,7 @@ export const socket = io(import.meta.env.VITE_API_BASE_URL, {
 });
 
 if (import.meta.env.VITE_API_LOCAL) {
-    socket.onAny((event, ...args) => console.log(`[socket] ${event}`, args));
+    socket.onAny((event, ...args) => {
+        if (!event.startsWith('chat:')) console.log(`[socket] ${event}`, args);
+    });
 }
