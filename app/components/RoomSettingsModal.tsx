@@ -100,7 +100,7 @@ export function RoomSettingsModal({
 			name: currentSettings?.name || defaultRoomName || "",
 			password: "",
 			maxPlayers: currentSettings?.maxPlayers || 4,
-			allowSpectators: currentSettings?.allowSpectators ?? false,
+			allowSpectators: currentSettings?.allowSpectators ?? true,
 			pace: currentSettings?.pace || "chill",
 		},
 	});
@@ -360,49 +360,6 @@ export function RoomSettingsModal({
 							</div>
 						</dialog>
 					)}
-
-					{/* Game Pace */}
-					<div>
-						<label className="block text-sm font-medium text-slate-300 mb-2">
-							{t("gamePace")}
-						</label>
-						<Controller
-							name="pace"
-							control={control}
-							render={({ field }) => (
-								<div className="flex gap-2">
-									{PACE_OPTIONS.map((option) => (
-										<button
-											key={option.value}
-											type="button"
-											onClick={() => field.onChange(option.value)}
-											className={`flex-1 flex flex-col items-center gap-1 py-3 px-2 rounded-lg border transition-colors duration-150 ${
-												field.value === option.value
-													? "bg-blue-600 border-blue-500 text-white"
-													: "bg-slate-800 border-slate-600 text-slate-300 hover:border-slate-500"
-											} ${!option.enabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-											disabled={!option.enabled}
-										>
-											<i className={`${option.icon} text-sm`} />
-											<span className="text-xs font-semibold">
-												{t(option.value)}
-											</span>
-											<span
-												className={`text-xs ${field.value === option.value ? "text-blue-200" : "text-slate-500"}`}
-											>
-												{t(
-													`${option.value}Desc` as
-														| "chillDesc"
-														| "slowDesc"
-														| "fastDesc",
-												)}
-											</span>
-										</button>
-									))}
-								</div>
-							)}
-						/>
-					</div>
 
 					{/* Actions */}
 					<div className="flex gap-3 pt-1">

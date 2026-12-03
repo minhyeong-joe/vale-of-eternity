@@ -96,6 +96,7 @@ const TEXT = {
 	en: {
 		lobby: "Lobby",
 		ruleBook: "How to Play",
+		cardRepository: "Card Repository",
 		switchLanguage: "Switch language",
 		closeMenu: "Close menu",
 		openMenu: "Open menu",
@@ -192,6 +193,8 @@ const TEXT = {
 		activate: "Activate",
 		summon: "Summon",
 		allowSpectators: "Allow spectators",
+		spectatorsAllowed: "Spectators allowed",
+		spectatorsNotAllowed: "Spectators not allowed",
 		spectators: "Spectators",
 		spectate: "Spectate",
 		play: "Play",
@@ -270,6 +273,7 @@ const TEXT = {
 	ko: {
 		lobby: "로비",
 		ruleBook: "플레이방법",
+		cardRepository: "카드 목록",
 		switchLanguage: "언어 전환",
 		closeMenu: "메뉴 닫기",
 		openMenu: "메뉴 열기",
@@ -366,6 +370,8 @@ const TEXT = {
 		activate: "발동",
 		summon: "소환",
 		allowSpectators: "관전 허용",
+		spectatorsAllowed: "관전 허용",
+		spectatorsNotAllowed: "관전 불가",
 		spectators: "관전자",
 		spectate: "관전하기",
 		play: "플레이하기",
