@@ -7,12 +7,12 @@ import { useI18n } from "../i18n";
 const FILTERS = ["all", "fire", "water", "earth", "wind", "dragon"] as const;
 
 export function CardRepository() {
- const { lang, cardName, familyName } = useI18n();
+ const { lang, cardName, familyName, t } = useI18n();
  const [family, setFamily] = useState<Family | "all">("all");
  const cards = Object.values(CardRepo).filter((card) => family === "all" || card.family === family);
 
  return <section className="p-3 text-slate-200">
-  <h2 className="text-xl font-bold mb-4">{lang === "ko" ? "카드 목록" : "Card Repository"}</h2>
+  <h2 className="text-xl font-bold mb-4">{t("cardRepository")}</h2>
   <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label={lang === "ko" ? "속성 필터" : "Filter by family"}>
    {FILTERS.map((value) => {
     const label = value === "all" ? (lang === "ko" ? "모든 속성" : "All families") : familyName(value);

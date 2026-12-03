@@ -5,30 +5,21 @@ import { CardRepository } from "./CardRepository";
 import { useI18n } from "../i18n";
 
 export function GameReference() {
-	const { lang, toggleLang, t } = useI18n();
+	const { t } = useI18n();
 	const [view, setView] = useState<"rules" | "cards" | null>(null);
 	const dialog = useRef<HTMLDialogElement>(null);
 	useEffect(() => {
 		if (view) dialog.current?.showModal();
 	}, [view]);
-	const title = view === "rules" ? t("ruleBook") : lang === "ko" ? "카드 목록" : "Card Repository";
+	const title = t(view === "rules" ? "ruleBook" : "cardRepository");
 	return <>
 		<div className="flex flex-wrap items-center justify-end gap-4 border-b border-slate-700/50 bg-slate-900/80 px-4 py-2 text-xs text-slate-300">
 			<button type="button" onClick={() => setView("rules")} className="hover:text-white cursor-pointer">
 				<i className="fa-solid fa-book mr-2" aria-hidden="true" />{t("ruleBook")}
 			</button>
 			<button type="button" onClick={() => setView("cards")} className="hover:text-white cursor-pointer">
-				<i className="fa-solid fa-layer-group mr-2" aria-hidden="true" />{lang === "ko" ? "카드 목록" : "Card Repository"}
+				<i className="fa-solid fa-layer-group mr-2" aria-hidden="true" />{t("cardRepository")}
 			</button>
-			<div className="flex items-center gap-2" aria-label={t("switchLanguage")}>
-				{(["en", "ko"] as const).map((value, i) => <span key={value} className="flex gap-2">
-					{i > 0 && <span aria-hidden="true">|</span>}
-					<button type="button" aria-pressed={lang === value} onClick={() => { if (lang !== value) toggleLang(); }}
-						className={`cursor-pointer ${lang === value ? "text-white font-bold" : "text-slate-400 hover:text-white"}`}>
-						{value === "en" ? "ENG" : "KOR"}
-					</button>
-				</span>)}
-			</div>
 		</div>
 		{view && createPortal(<dialog ref={dialog} aria-labelledby="game-reference-title"
 			onCancel={() => setView(null)} onClose={() => setView(null)}

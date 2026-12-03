@@ -1,13 +1,17 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router";
-import { useUser } from "~/contexts/UserContext";
+import { NavLink } from "react-router";
 import { useI18n } from "~/i18n";
+import { UserSettings } from "./UserSettings";
+
+const navigation = [
+	{ to: "/lobby", label: "lobby", icon: "fa-house" },
+	{ to: "/rule-book", label: "ruleBook", icon: "fa-book" },
+	{ to: "/card-repository", label: "cardRepository", icon: "fa-layer-group" },
+] as const;
 
 export default function AppHeader() {
-	const { user, logout } = useUser();
-	const { lang, toggleLang, t } = useI18n();
-	const navigate = useNavigate();
+	const { t } = useI18n();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [dropdownTop, setDropdownTop] = useState(0);
 	const headerRef = useRef<HTMLElement>(null);
@@ -43,66 +47,27 @@ export default function AppHeader() {
 		};
 	}, [menuOpen, closeMenu]);
 
-	const languageLabel = (
-		<span>
-			<span className={lang === "en" ? "text-white font-semibold" : ""}>ENG</span>
-			{" / "}
-			<span className={lang === "ko" ? "text-white font-semibold" : ""}>한국어</span>
-		</span>
-	);
-
 	return (
 		<>
 			<header
 				ref={headerRef}
-				className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700/50 px-4 py-2.5 grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3"
+				className="relative z-10 bg-slate-900/80 backdrop-blur-sm border-b border-slate-700/50 px-4 py-2.5 grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3"
 			>
 				<h1 className="title-glow col-span-2 col-start-1 row-start-1 min-w-0 text-2xl font-bold text-white lg:col-span-1">
 					Vale of Eternity
 				</h1>
 
-				<div className="col-span-3 col-start-1 row-start-2 hidden items-center justify-center gap-12 cursor-default select-none sm:flex lg:col-span-1 lg:col-start-2 lg:row-start-1">
-					<a
-						onClick={() => navigate("/lobby")}
-						className={`hover:text-white transition-colors duration-200 ${window.location.pathname === "/lobby" ? "text-white" : "text-slate-400 cursor-pointer"}`}
-					>
-						<i className="fa-solid fa-house mr-2" />
-						{t("lobby")}
-					</a>
-					<a
-						onClick={() => navigate("/rule-book")}
-						className={`hover:text-white transition-colors duration-200 ${window.location.pathname === "/rule-book" ? "text-white" : "text-slate-400 cursor-pointer"}`}
-					>
-						<i className="fa-solid fa-book mr-2" />
-						{t("ruleBook")}
-					</a>
-				</div>
+				<nav className="col-span-3 col-start-1 row-start-2 hidden items-center justify-center gap-6 sm:flex lg:col-span-1 lg:col-start-2 lg:row-start-1">
+					{navigation.map(({ to, label, icon }) => (
+						<NavLink key={to} to={to} className={({ isActive }) => `whitespace-nowrap transition-colors hover:text-white ${isActive ? "text-white" : "text-slate-400"}`}>
+							<i className={`fa-solid ${icon} mr-2`} aria-hidden="true" />
+							{t(label)}
+						</NavLink>
+					))}
+				</nav>
 
 				<div className="col-start-3 row-start-1 hidden min-w-0 items-center justify-end gap-3 sm:flex">
-					<button
-						onClick={toggleLang}
-						className="flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer select-none"
-						title={t("switchLanguage")}
-					>
-						<span className={lang === "en" ? "text-white" : "text-slate-500"}>ENG</span>
-						<span className="text-slate-600">|</span>
-						<span className={lang === "ko" ? "text-white" : "text-slate-500"}>한국어</span>
-					</button>
-					<div className="w-px h-4 bg-slate-700" />
-					<span className="min-w-0 max-w-32 truncate text-slate-300 text-sm" title={user?.username}>
-						<i className="fa-solid fa-user mr-2 text-slate-400" />
-						{user?.username || t("guest")}
-					</span>
-					<button
-						onClick={() => {
-							logout();
-							navigate("/");
-						}}
-						className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white text-sm transition-colors duration-200 cursor-pointer"
-					>
-						<i className="fa-solid fa-right-from-bracket" />
-						{t("signOut")}
-					</button>
+					<UserSettings />
 				</div>
 
 				<button
@@ -123,47 +88,14 @@ export default function AppHeader() {
 						style={{ top: dropdownTop }}
 					>
 						<nav className="flex flex-col px-4 py-3 gap-1">
-							<a
-								onClick={() => { navigate("/lobby"); closeMenu(); }}
-								className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors duration-200 cursor-pointer ${
-									window.location.pathname === "/lobby"
-										? "text-white bg-slate-700/50"
-										: "text-slate-400 hover:text-white hover:bg-slate-700/30"
-								}`}
-							>
-								<i className="fa-solid fa-house w-4 text-center" />
-								{t("lobby")}
-							</a>
-							<a
-								onClick={() => { navigate("/rule-book"); closeMenu(); }}
-								className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors duration-200 cursor-pointer ${
-									window.location.pathname === "/rule-book"
-										? "text-white bg-slate-700/50"
-										: "text-slate-400 hover:text-white hover:bg-slate-700/30"
-								}`}
-							>
-								<i className="fa-solid fa-book w-4 text-center" />
-								{t("ruleBook")}
-							</a>
+							{navigation.map(({ to, label, icon }) => (
+								<NavLink key={to} to={to} onClick={closeMenu} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-slate-700/50 text-white" : "text-slate-400 hover:bg-slate-700/30 hover:text-white"}`}>
+									<i className={`fa-solid ${icon} w-4 text-center`} aria-hidden="true" />
+									{t(label)}
+								</NavLink>
+							))}
 							<div className="my-1 border-t border-slate-700/50" />
-							<div className="flex items-center gap-3 px-3 py-2 text-sm text-slate-300">
-								<i className="fa-solid fa-user w-4 text-center text-slate-400" />
-								{user?.username || t("guest")}
-							</div>
-							<button
-								onClick={toggleLang}
-								className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-700/30 transition-colors duration-200 cursor-pointer text-left"
-							>
-								<i className="fa-solid fa-language w-4 text-center" />
-								{languageLabel}
-							</button>
-							<button
-								onClick={() => { logout(); navigate("/"); closeMenu(); }}
-								className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-700/30 transition-colors duration-200 cursor-pointer text-left"
-							>
-								<i className="fa-solid fa-right-from-bracket w-4 text-center" />
-								{t("signOut")}
-							</button>
+							<UserSettings inline />
 						</nav>
 					</div>,
 					document.body,

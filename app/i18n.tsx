@@ -96,6 +96,7 @@ const TEXT = {
 	en: {
 		lobby: "Lobby",
 		ruleBook: "How to Play",
+		cardRepository: "Card Repository",
 		switchLanguage: "Switch language",
 		closeMenu: "Close menu",
 		openMenu: "Open menu",
@@ -272,6 +273,7 @@ const TEXT = {
 	ko: {
 		lobby: "로비",
 		ruleBook: "플레이방법",
+		cardRepository: "카드 목록",
 		switchLanguage: "언어 전환",
 		closeMenu: "메뉴 닫기",
 		openMenu: "메뉴 열기",

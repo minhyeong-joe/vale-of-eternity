@@ -2,7 +2,6 @@ import type { Route } from "./+types/ruleBook";
 import { useUser } from "../contexts/UserContext";
 import AppHeader from "~/components/AppHeader";
 import { RuleBookContent } from "~/components/RuleBookContent";
-import { CardRepository } from "~/components/CardRepository";
 
 export function meta({}: Route.MetaArgs) {
 	return [
@@ -23,7 +22,6 @@ export default function RuleBook() {
    <div className="relative min-h-screen flex flex-col">
     <AppHeader />
     <RuleBookContent />
-    <div className="mx-auto w-full max-w-screen-2xl p-5"><CardRepository /></div>
    </div>
   </div>
  );

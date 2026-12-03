@@ -5,6 +5,7 @@ import { RoomSettingsModal } from "./RoomSettingsModal";
 import type { RoomSettingsFormData } from "./RoomSettingsModal";
 import { useI18n } from "../i18n";
 import { GameReference } from "./GameReference";
+import { UserSettings } from "./UserSettings";
 
 // ─── Phase config ──────────────────────────────────────────────────────────
 
@@ -85,7 +86,6 @@ export function GameHeader({
 }: GameHeaderProps) {
 	const { t, phaseName } = useI18n();
 	const [showSettings, setShowSettings] = useState(false);
-	const [showSpectators, setShowSpectators] = useState(false);
 	const [tooltipPos, setTooltipPos] = useState<{
 		left: number;
 		top: number;
@@ -158,7 +158,7 @@ export function GameHeader({
 
 	return (
 		<>
-			<header ref={headerRef} className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700/50 px-4 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
+			<header ref={headerRef} className="relative z-30 bg-slate-900/80 backdrop-blur-sm border-b border-slate-700/50 px-4 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
 				<div className="col-span-2 col-start-1 row-start-1 flex min-w-0 items-center gap-3 xl:col-span-1">
 				{/* Title */}
 				<h1 className="title-glow text-base font-bold text-white flex-shrink-0 text-center leading-tight">
@@ -186,20 +186,18 @@ export function GameHeader({
 				{/* Game info cluster — changes based on game status */}
 				<div className="col-span-3 col-start-1 row-start-2 flex min-w-0 flex-wrap items-center justify-center gap-3 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:max-w-lg">
 					{spectators && (
-						<div className="group relative text-sm text-slate-300" onBlur={(event) => {
-							if (!event.currentTarget.contains(event.relatedTarget)) setShowSpectators(false);
-						}}>
-							<button type="button" className="peer flex cursor-pointer items-center gap-1.5 rounded px-2 py-1"
+						<div className="group relative z-50 text-sm text-slate-300">
+							<div
+								role="group"
+								className="peer flex items-center gap-1.5 rounded px-2 py-1"
 								aria-label={`${t("spectators")}: ${spectators.length}`}
-								onClick={() => setShowSpectators((visible) => !visible)}
-								onKeyDown={(event) => {
-									if (event.key === "Escape") setShowSpectators(false);
-								}}>
+								tabIndex={spectators.length > 0 ? 0 : undefined}
+							>
 								<i className="fa-solid fa-eye" aria-hidden="true" />
-								{spectators.length}
-							</button>
+								<span aria-hidden="true">{spectators.length}</span>
+							</div>
 							{spectators.length > 0 && (
-								<ul className={`absolute left-1/2 top-full z-50 max-h-48 w-max max-w-56 -translate-x-1/2 overflow-y-auto rounded border border-slate-600 bg-slate-900 p-2 ${showSpectators ? "block" : "hidden group-hover:block peer-focus-visible:block"}`}>
+								<ul className="absolute left-1/2 top-full hidden max-h-48 w-max max-w-56 -translate-x-1/2 overflow-y-auto rounded border border-slate-600 bg-slate-900 p-2 group-hover:block peer-focus-visible:block">
 									{spectators.map((viewer) => <li key={viewer.userId} className="break-all px-1 py-0.5">{viewer.username}</li>)}
 								</ul>
 							)}
@@ -299,6 +297,7 @@ export function GameHeader({
 
 				{/* Right side: Settings (host only, waiting only) + Leave */}
 				<div className="col-start-3 row-start-1 hidden min-w-0 items-center justify-end gap-3 sm:flex">
+					<UserSettings />
 					{isHost && status === "waiting" && roomSettings && onSaveSettings && (
 						<button
 							onClick={() => setShowSettings(true)}
@@ -386,6 +385,8 @@ export function GameHeader({
 									<div className="my-1 border-t border-slate-700/50" />
 								</>
 							)}
+
+							<UserSettings inline />
 
 							{/* Settings (host, waiting only) */}
 							{isHost && status === "waiting" && roomSettings && onSaveSettings && (
