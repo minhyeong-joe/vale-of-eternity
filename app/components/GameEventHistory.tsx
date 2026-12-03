@@ -31,13 +31,11 @@ function transitionTrigger(previous: Entry, next: Entry): GameActionPayload["act
 		previous.round != null && next.round === previous.round + 1) return "end-turn";
 }
 
-export function GameEventHistory({ roomId }: { roomId: string }) {
+export function GameEventHistory({ roomId, open, onToggle }: { roomId: string; open: boolean; onToggle: () => void }) {
 	const { t, lang, cardName, phaseName } = useI18n();
 	const [entries, setEntries] = useState<Entry[]>([]);
-	const [open, setOpen] = useState(false);
 	const [flash, setFlash] = useState(false);
 	const viewport = useRef<HTMLDivElement>(null);
-	const panel = useRef<HTMLElement>(null);
 	const following = useRef(true);
 	const isOpen = useRef(false);
 	const sequence = useRef(0);
@@ -121,18 +119,8 @@ export function GameEventHistory({ roomId }: { roomId: string }) {
 	}, [roomId]);
 
 	useEffect(() => {
-		if (!open) return;
-		const onPointerDown = (event: PointerEvent) => {
-			if (
-				event.target instanceof Node &&
-				!panel.current?.contains(event.target)
-			) {
-				isOpen.current = false;
-				setOpen(false);
-			}
-		};
-		document.addEventListener("pointerdown", onPointerDown);
-		return () => document.removeEventListener("pointerdown", onPointerDown);
+		isOpen.current = open;
+		following.current = true;
 	}, [open]);
 
 	useEffect(() => {
@@ -156,20 +144,13 @@ export function GameEventHistory({ roomId }: { roomId: string }) {
 	};
 	const title = lang === "ko" ? "게임 기록" : "Game history";
 	return (
-		<aside
-			ref={panel}
-			className="fixed bottom-3 right-3 z-40 w-[min(24rem,calc(100vw-1.5rem))] rounded-xl border border-slate-600 bg-slate-950/95 text-slate-200 shadow-2xl"
-		>
+		<aside className="text-slate-200">
 			<button
 				type="button"
-				className="flex w-full cursor-pointer items-center justify-between gap-3 p-3 text-sm font-semibold"
+				className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-600 bg-slate-950/95 px-3 text-sm font-semibold shadow-2xl hover:bg-slate-800"
 				aria-expanded={open}
 				aria-controls="game-event-history"
-				onClick={() => {
-					isOpen.current = !open;
-					following.current = true;
-					setOpen(!open);
-				}}
+				onClick={onToggle}
 			>
 				<span>
 					{title}
@@ -182,13 +163,13 @@ export function GameEventHistory({ roomId }: { roomId: string }) {
 				<span aria-hidden="true">{open ? "▾" : "▴"}</span>
 			</button>
 			{open && (
-				<div id="game-event-history">
+				<div id="game-event-history" className="absolute bottom-full right-0 mb-2 w-[min(24rem,calc(100vw-1.5rem))] rounded-xl border border-slate-600 bg-slate-950/95 shadow-2xl">
 					<div
 						ref={viewport}
 						role="region"
 						aria-label={title}
 						tabIndex={0}
-						className="max-h-[45vh] overflow-y-auto overscroll-contain border-t border-slate-700 px-3"
+						className="max-h-[45vh] overflow-y-auto overscroll-contain rounded-xl px-3"
 						onScroll={() => {
 							const el = viewport.current!;
 							following.current =

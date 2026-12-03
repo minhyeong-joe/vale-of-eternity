@@ -121,6 +121,36 @@ export interface RoomPlayerReconnectingPayload {
     username: string;
 }
 
+export const ChatEvents = {
+    HISTORY: 'chat:history',
+    SEND: 'chat:send',
+    ENTRY: 'chat:entry',
+} as const;
+
+export type ChatEntry = {
+    id: number;
+    userId: string;
+    username: string;
+    createdAt: number;
+} & (
+    | { kind: 'message'; text: string }
+    | { kind: 'join' | 'leave' }
+    | { kind: 'ready'; isReady: boolean }
+    | { kind: 'role'; role: 'player' | 'spectator' }
+);
+
+export interface ChatEntryPayload {
+    roomId: string;
+    entry: ChatEntry;
+}
+
+type ChatError =
+    | { ok: false; code: 'NOT_IN_ROOM' | 'INVALID_MESSAGE' }
+    | { ok: false; code: 'RATE_LIMITED'; retryAfterMs: number };
+
+export type ChatHistoryResult = { ok: true; entries: ChatEntry[]; retryAfterMs: number } | ChatError;
+export type ChatSendResult = { ok: true; retryAfterMs: number } | ChatError;
+
 // ********** Game Events **********
 
 export const GameEvents = {
