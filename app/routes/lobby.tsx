@@ -186,6 +186,7 @@ export default function Lobby() {
 		const payload: RoomCreatePayload = {
 			name: data.name,
 			pace: data.pace,
+			firstPlayerMode: data.firstPlayerMode,
 			isPrivate: !!data.password,
 			maxPlayers: data.maxPlayers,
 			allowSpectators: data.allowSpectators,
@@ -258,6 +259,9 @@ export default function Lobby() {
 													{sortHeader(t("players"), "players", "center")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
+													{t("firstPlayerMode")}
+												</th>
+												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
 													{sortHeader(t("status"), "status", "center")}
 												</th>
 												<th className="text-center text-slate-400 text-xs font-semibold uppercase tracking-wide pb-3 pr-4">
@@ -270,7 +274,7 @@ export default function Lobby() {
 											{filteredRooms.length === 0 ? (
 												<tr>
 													<td
-													colSpan={6}
+														colSpan={7}
 														className="text-center text-slate-400 py-10 text-sm"
 													>
 														<i className="fa-solid fa-dungeon text-slate-600 text-3xl mb-3 block" />
@@ -317,6 +321,10 @@ export default function Lobby() {
 																		</span>
 																	)}
 																</span>
+															</td>
+
+															<td className="py-3.5 pr-4 text-center text-sm text-slate-300">
+																{t(room.firstPlayerMode ?? "rotating")}
 															</td>
 
 															{/* Status Badge */}

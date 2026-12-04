@@ -916,6 +916,7 @@ function GameRoom({ roomId }: { roomId: string }) {
 			pace: data.pace,
 			maxPlayers: data.maxPlayers,
 			allowSpectators: data.allowSpectators,
+			firstPlayerMode: data.firstPlayerMode,
 			confirmRemoveSpectators,
 			...(data.password !== undefined && {
 				password: data.password || null,
@@ -1003,6 +1004,7 @@ function GameRoom({ roomId }: { roomId: string }) {
 						maxPlayers: roomInfo?.maxPlayers ?? 4,
 						allowSpectators: roomInfo?.allowSpectators ?? false,
 						pace: roomInfo?.pace ?? "chill",
+						firstPlayerMode: roomInfo.firstPlayerMode ?? "rotating",
 					}}
 					currentPlayerCount={roomInfo?.currentPlayers ?? 0}
 					onSaveSettings={handleUpdateRoom}

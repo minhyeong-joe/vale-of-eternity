@@ -46,9 +46,12 @@ export const RoomEvents = {
 
 // ********** Room Payload Types **********
 
+export type FirstPlayerMode = 'rotating' | 'randomized';
+
 export interface RoomCreatePayload {
     name: string;
     pace?: 'chill' | 'slow' | 'fast';
+    firstPlayerMode?: FirstPlayerMode;
     isPrivate?: boolean;
     maxPlayers?: number;
     allowSpectators?: boolean;
@@ -68,6 +71,7 @@ export interface RoomUpdatePayload {
     roomId: string;
     name?: string;
     pace?: 'chill' | 'slow' | 'fast';
+    firstPlayerMode?: FirstPlayerMode;
     isPrivate?: boolean;
     maxPlayers?: number;
     allowSpectators?: boolean;
@@ -82,6 +86,7 @@ export interface RoomInfo {
     hostUserId: string;
     hostUsername: string;
     pace: 'chill' | 'slow' | 'fast';
+    firstPlayerMode?: FirstPlayerMode;
     isPrivate: boolean;
     maxPlayers: number;
     currentPlayers: number;
