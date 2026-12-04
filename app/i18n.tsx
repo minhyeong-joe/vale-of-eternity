@@ -135,8 +135,10 @@ const TEXT = {
 		rotating: "Rotating",
 		randomized: "Randomized",
 		firstPlayerModeHelp: "How starting order works",
-		rotatingOrderHelp: "Starts in seating order. Each later game advances the starting seat by one, even if the players change.",
-		randomizedOrderHelp: "Shuffles the full player order at the start of each game.",
+		rotatingOrderHelp:
+			"Starts in seating order. Each later game advances the starting seat by one, even if the players change.",
+		randomizedOrderHelp:
+			"Shuffles the full player order at the start of each game.",
 		status: "Status",
 		access: "Access",
 		noRooms: "No rooms found",
@@ -315,11 +317,13 @@ const TEXT = {
 		players: "플레이어",
 		pace: "진행 속도",
 		firstPlayerMode: "선 플레이어",
-		rotating: "순환",
+		rotating: "순차",
 		randomized: "무작위",
 		firstPlayerModeHelp: "시작 순서 정하는 방법",
-		rotatingOrderHelp: "첫 게임은 자리에 앉은 순서대로 진행합니다. 이후에는 멤버가 바뀌어도 게임마다 시작 자리가 한 칸씩 이동합니다.",
-		randomizedOrderHelp: "게임을 시작할 때마다 전체 플레이어 순서를 무작위로 섞습니다.",
+		rotatingOrderHelp:
+			"첫 게임은 자리에 앉은 순서대로 진행합니다. 이후에는 멤버가 바뀌어도 게임마다 시작 자리가 한 칸씩 이동합니다.",
+		randomizedOrderHelp:
+			"게임을 시작할 때마다 전체 플레이어 순서를 무작위로 섞습니다.",
 		status: "상태",
 		access: "공개 여부",
 		noRooms: "방이 없습니다",
@@ -402,7 +406,8 @@ const TEXT = {
 		chatLoadFailed: "채팅을 불러올 수 없습니다.",
 		chatRetry: "다시 시도",
 		chatSendFailed: "메시지 전송을 확인할 수 없습니다.",
-		chatCooldown: "메시지를 너무 많이 보냈습니다. {seconds}초 후에 다시 보낼 수 있습니다.",
+		chatCooldown:
+			"메시지를 너무 많이 보냈습니다. {seconds}초 후에 다시 보낼 수 있습니다.",
 		chatJoined: "{name}님이 방에 입장했습니다.",
 		chatLeft: "{name}님이 방에서 나갔습니다.",
 		chatReady: "{name}님이 준비했습니다.",
