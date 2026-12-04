@@ -12,6 +12,7 @@ const roomSettingsSchema = z.object({
 	maxPlayers: z.number().min(2).max(4),
 	allowSpectators: z.boolean(),
 	pace: z.enum(["chill", "slow", "fast"]),
+	firstPlayerMode: z.enum(["rotating", "randomized"]),
 });
 
 export type RoomSettingsFormData = z.infer<typeof roomSettingsSchema>;
@@ -80,6 +81,7 @@ export function RoomSettingsModal({
 }: RoomSettingsModalProps) {
 	const { t } = useI18n();
 	const switchLabelId = useId();
+	const firstPlayerHelpId = useId();
 	const confirmationTitleId = useId();
 	const confirmationDialog = useRef<HTMLDialogElement>(null);
 	const [confirmation, setConfirmation] = useState<"toggle" | "save" | null>(
@@ -102,6 +104,7 @@ export function RoomSettingsModal({
 			maxPlayers: currentSettings?.maxPlayers || 4,
 			allowSpectators: currentSettings?.allowSpectators ?? true,
 			pace: currentSettings?.pace || "chill",
+			firstPlayerMode: currentSettings?.firstPlayerMode ?? "rotating",
 		},
 	});
 
@@ -153,7 +156,7 @@ export function RoomSettingsModal({
 			/>
 
 			{/* Modal card */}
-			<div className="relative w-full max-w-md bg-slate-700/90 backdrop-blur-sm rounded-lg shadow-2xl border border-slate-600/50">
+			<div className="relative max-h-full w-full max-w-md overflow-y-auto bg-slate-700/90 backdrop-blur-sm rounded-lg shadow-2xl border border-slate-600/50">
 				{/* Header */}
 				<div className="flex items-center justify-between px-6 py-4 border-b border-slate-600/50">
 					<h2 className="text-lg font-bold text-white flex items-center gap-2">
@@ -276,6 +279,40 @@ export function RoomSettingsModal({
 							)}
 						/>
 					</div>
+
+					<fieldset>
+						<legend className="mb-2 text-sm font-medium text-slate-300">
+							<span className="inline-flex items-center gap-2">
+								{t("firstPlayerMode")}
+								<span className="group relative inline-flex">
+									<button
+										type="button"
+										aria-label={t("firstPlayerModeHelp")}
+										aria-describedby={firstPlayerHelpId}
+										className="cursor-help rounded-full text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
+									>
+										<i className="fa-solid fa-circle-info" aria-hidden="true" />
+									</button>
+									<span
+										id={firstPlayerHelpId}
+										role="tooltip"
+										className="pointer-events-none invisible absolute top-full -left-16 z-10 mt-2 grid w-64 max-w-[calc(100vw-5rem)] gap-2 rounded-lg border border-slate-600 bg-slate-900 p-3 text-xs font-normal text-slate-200 shadow-lg group-hover:visible group-focus-within:visible"
+									>
+										<span><strong>{t("rotating")}</strong> · {t("rotatingOrderHelp")}</span>
+										<span><strong>{t("randomized")}</strong> · {t("randomizedOrderHelp")}</span>
+									</span>
+								</span>
+							</span>
+						</legend>
+						<div className="flex gap-2">
+							{(["rotating", "randomized"] as const).map((mode) => (
+								<label key={mode} className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-2 py-2 text-sm font-semibold text-slate-300 has-checked:border-blue-500 has-checked:bg-blue-600 has-checked:text-white">
+									<input type="radio" value={mode} {...register("firstPlayerMode")} />
+									{t(mode)}
+								</label>
+							))}
+						</div>
+					</fieldset>
 
 					<div>
 						<div className="flex items-center justify-between gap-3">

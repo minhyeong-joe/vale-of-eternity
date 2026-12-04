@@ -148,6 +148,12 @@ export function GameHeader({
 			<span>{t(roomSettings.allowSpectators ? "spectatorsAllowed" : "spectatorsNotAllowed")}</span>
 		</div>
 	);
+	const startingOrder = roomSettings && (
+		<div className="flex items-center gap-2 text-xs text-slate-300">
+			<i className="fa-solid fa-list-ol w-4 shrink-0 text-center text-slate-500" aria-hidden="true" />
+			<span>{t("firstPlayerMode")} · {t(roomSettings.firstPlayerMode)}</span>
+		</div>
+	);
 
 	const isAllReady = roomPlayers ? roomPlayers.every((p) => p.isReady && p.isConnected) : false;
 	const amIReady = roomPlayers
@@ -380,6 +386,7 @@ export function GameHeader({
 												</>
 											)}
 										</div>
+										{startingOrder}
 										{spectatorStatus}
 									</div>
 									<div className="my-1 border-t border-slate-700/50" />
@@ -450,6 +457,7 @@ export function GameHeader({
 									</>
 								)}
 							</div>
+							{startingOrder}
 							{spectatorStatus}
 						</div>
 					</div>,
